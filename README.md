@@ -11,3 +11,9 @@ npm run build    # production build in dist/
 ```
 
 Stack: Vite + React + React Router, plain CSS with design tokens. See [design.md](design.md) for the design system, sections, and seasonal theme hooks.
+
+## Backend (Phase 0)
+- `api/` Vercel serverless functions, `db/migrations/` plain SQL, `scripts/migrate.mjs` runner.
+- Setup: copy `.env.example` to `.env.local`, set `DATABASE_URL`, run `npm run migrate`.
+- Local full stack: `npm run dev:api` (Vercel CLI). UI only: `npm run dev`.
+- Checks: `npm run verify` (tests + build).
