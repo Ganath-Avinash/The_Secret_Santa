@@ -79,9 +79,10 @@ Skip link, landmark roles, one `h1`, visible focus, `aria-expanded/controls` on 
 `/` landing · `/auth` · `/options` · `/details` · `/group` · `/wishlist` · `/game` (all placeholders via `PlaceholderPage`, one file per page in `src/pages/` when built). Layout (`Header`/`Footer`) is shared through `Layout`.
 
 ## 10a. Auth page (`/auth`, Phase 1)
-Two-column card (max 980px): form on the left, brand panel on the right (hidden <900px). Panel = `--brand` gradient + `invites.webp` at 18% (luminosity), headline with italic *secret*, three trust bullets. Tabs Sign in / Sign up (pill, `--sage` track, `--brand` active). Step 1: name (sign up only) + email; step 2: 6-digit code (`.code-input`, `autocomplete=one-time-code`), 30 s resend cooldown, "use a different email". Errors in `role="alert"`. Signed-in header shows first name + Sign out. All pages except `/` and `/auth` are wrapped in `RequireAuth`.
+Standalone split screen, **outside `Layout`** (no announcement bar, header or footer). Left pane (cream): pill **Back to home** button top-left, centred form column (max 420px) with step pill, Fraunces h1, tabs Sign in / Sign up (`--sage` track, `--brand` active), fields with 54px inputs and a soft accent focus halo. Step 2 shows the code as **six boxes** (Fraunces digits; one transparent `<input autocomplete="one-time-code">` overlays them so paste and SMS autofill work), resend with 30 s cooldown, "use a different email". Right pane (≥900px, 1.1fr): full-bleed `invites.webp` under a `--brand-ink` gradient, glass gift badge, display headline with italic *secret*, glass card with three bullets. Form fades up on load (disabled under reduced motion). Errors in `role="alert"`. Tokens only, so all four seasons work.
 
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
 - 0.3.0 — Phase 1: email-code sign in/up page, session cookie, protected routes, header sign-out.
+- 0.3.1 — Auth page is now chrome-free split screen with Back to home, segmented code boxes.
