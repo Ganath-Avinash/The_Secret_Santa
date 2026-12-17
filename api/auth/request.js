@@ -16,7 +16,13 @@ export default handler(async (req, res) => {
 
   const [existing] = await sql`select name from users where lower(email) = ${email}`;
   const code = generateCode();
-  await sql`insert into otp_codes (email, code_hash, expires_at) values (${email}, ${hashCode(code, email)}, ${new Date(Date.now() + OTP_TTL_MS)})`;
-  await sendMail({ to: email, ...otpEmail(existing?.name || name, code) });
+  const [row] = await sql`insert into otp_codes (email, code_hash, expires_at) values (${email}, ${hashCode(code, email)}, ${new Date(Date.now() + OTP_TTL_MS)}) returning id`;
+  try {
+    await sendMail({ to: email, ...otpEmail(existing?.name || name, code) });
+  } catch (err) {
+    // A code that never reached the user must not count toward the rate limit or stay valid.
+    await sql`delete from otp_codes where id = ${row.id}`;
+    throw err;
+  }
   json(res, 200, { ok: true });
 });
