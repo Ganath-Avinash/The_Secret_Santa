@@ -10,9 +10,9 @@ import { placeholderRoutes } from './data/routes.js';
 export default function App() {
   return (
     <Routes>
+      <Route path="auth" element={<Auth />} />
       <Route element={<Layout />}>
         <Route index element={<Landing />} />
-        <Route path="auth" element={<Auth />} />
         {placeholderRoutes.filter((r) => r.path !== "auth").map((r) => (
           <Route key={r.path} path={r.path} element={<RequireAuth><PlaceholderPage {...r} /></RequireAuth>} />
         ))}

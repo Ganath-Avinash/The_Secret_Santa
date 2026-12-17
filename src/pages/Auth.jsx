@@ -66,9 +66,13 @@ export default function Auth() {
     } catch (err) { setError(msg(err)); setBusy(false); }
   }
 
+  const digits = Array.from({ length: 6 }, (_, i) => code[i] || '');
+  const activeIdx = Math.min(code.length, 5);
+
   return (
-    <section className="auth">
-      <div className="auth-card">
+    <div className="auth-page">
+      <div className="auth-pane">
+        <Link to="/" className="auth-back"><Icon name="arrow" /> Back to home</Link>
         <div className="auth-form">
           <span className="pill">{step === 'code' ? 'Step 2 of 2' : 'Step 1 of 2'}</span>
           {step === 'form' ? (
@@ -83,12 +87,12 @@ export default function Auth() {
                 {mode === 'signup' && (
                   <div className="field">
                     <label htmlFor="name">Full name</label>
-                    <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+                    <input id="name" autoComplete="name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
                   </div>
                 )}
                 <div className="field">
                   <label htmlFor="email">Email</label>
-                  <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={error ? 'auth-err' : undefined} required />
+                  <input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={error ? 'auth-err' : undefined} required />
                 </div>
                 {error && <p id="auth-err" className="auth-err" role="alert">{error}</p>}
                 <button className="btn btn-primary auth-submit" disabled={busy}>{busy ? 'Sending…' : 'Email me a code'} <Icon name="arrow" /></button>
@@ -101,8 +105,11 @@ export default function Auth() {
               <form onSubmit={verify} noValidate>
                 <div className="field">
                   <label htmlFor="code">Verification code</label>
-                  <input id="code" ref={codeRef} className="code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6}
-                    value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} aria-describedby={error ? 'auth-err' : undefined} />
+                  <div className="code-boxes">
+                    {digits.map((d, i) => <span key={i} className={'code-box' + (i === activeIdx && !busy ? ' is-active' : '') + (d ? ' is-filled' : '')} aria-hidden="true">{d}</span>)}
+                    <input id="code" ref={codeRef} className="code-input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+                      value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} aria-describedby={error ? 'auth-err' : undefined} />
+                  </div>
                 </div>
                 {error && <p id="auth-err" className="auth-err" role="alert">{error}</p>}
                 <button className="btn btn-primary auth-submit" disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify and continue'} <Icon name="arrow" /></button>
@@ -113,20 +120,19 @@ export default function Auth() {
               </div>
             </>
           )}
-          <p className="auth-foot"><Link to="/">← Back to home</Link></p>
         </div>
-        <aside className="auth-visual" aria-hidden="true">
-          <div className="auth-visual-in">
-            <Icon name="gift" className="auth-gift" />
-            <h2>Every gift starts with a <em>secret</em>.</h2>
-            <ul>
-              <li><Icon name="shield" /> Your Santa stays hidden until everyone says thanks</li>
-              <li><Icon name="wallet" /> Budget-matched wishlists, 3 to 10 items</li>
-              <li><Icon name="mail" /> Sign in with a code, no passwords</li>
-            </ul>
-          </div>
-        </aside>
       </div>
-    </section>
+      <aside className="auth-visual" aria-hidden="true">
+        <div className="auth-visual-in">
+          <Icon name="gift" className="auth-gift" />
+          <h2>Every gift starts with a <em>secret</em>.</h2>
+          <ul>
+            <li><Icon name="shield" /> Your Santa stays hidden until everyone says thanks</li>
+            <li><Icon name="wallet" /> Budget-matched wishlists, 3 to 10 items</li>
+            <li><Icon name="mail" /> Sign in with a code, no passwords</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
   );
 }
