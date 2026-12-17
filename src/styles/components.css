@@ -222,3 +222,46 @@
 .auth-loading { text-align: center; padding: 4rem 1rem; color: var(--ink-soft); }
 @media (min-width: 900px) { .auth-page { grid-template-columns: minmax(420px, 1fr) 1.1fr; } .auth-visual { display: block; } .auth-pane { padding-left: clamp(32px, 5vw, 72px); padding-right: clamp(32px, 5vw, 72px); } }
 @media (prefers-reduced-motion: reduce) { .auth-form { animation: none; } .code-boxes:focus-within .code-box.is-active { transform: none; } }
+
+/* Sign out button in the header (matches the ghost pill look) */
+.header-actions .signout { min-height: 40px; padding: 0 1.1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; transition: border-color .2s, background-color .2s, color .2s; }
+.header-actions .signout:hover { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.drawer .signout { min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Onboarding pages: roles + details */
+.onb { padding: clamp(32px, 6vw, 72px) var(--gutter); }
+.onb-in { max-width: 1040px; margin: 0 auto; display: grid; gap: 1.2rem; }
+.onb-narrow { max-width: 640px; }
+.onb h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.12; margin: .2rem 0 0; letter-spacing: -.01em; }
+.onb .pill { justify-self: start; }
+.onb-sub { color: var(--ink-soft); margin: 0; max-width: 60ch; }
+.how-card { list-style: none; margin: .4rem 0 0; padding: 1.1rem; display: grid; gap: 1rem; background: var(--sage); border-radius: var(--r-lg); }
+.how-card li { display: flex; gap: .7rem; align-items: flex-start; font-size: .92rem; }
+.how-card li > div { display: grid; gap: .15rem; }
+.how-card li span:not(.how-n) { color: var(--ink-soft); }
+.how-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: var(--on-brand); font-weight: 700; font-size: .85rem; }
+.role-grid { display: grid; gap: 1rem; margin-top: .4rem; }
+.role-card { position: relative; display: grid; gap: .5rem; text-align: left; padding: 1.5rem 1.4rem; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); font: inherit; color: var(--ink); cursor: pointer; transition: transform .25s, box-shadow .25s, border-color .25s, background-color .25s; }
+.role-card:hover { transform: translateY(-3px); box-shadow: var(--sh-2); border-color: var(--kraft); }
+.role-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.role-card.is-on { border-color: var(--brand); background: color-mix(in srgb, var(--sage) 55%, var(--paper)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent), var(--sh-2); }
+.role-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--sage); color: var(--brand); }
+.role-ic svg { width: 24px; height: 24px; stroke: currentColor; }
+.role-tag { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--kraft-deep); }
+.role-card strong { font-family: var(--font-head); font-size: 1.25rem; font-weight: 600; }
+.role-blurb { color: var(--ink-soft); font-size: .93rem; line-height: 1.55; }
+.role-check { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: var(--on-brand); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .2s; }
+.role-check svg { width: 16px; height: 16px; stroke: currentColor; }
+.role-card.is-on .role-check { opacity: 1; transform: none; }
+.onb-actions { display: flex; justify-content: flex-end; gap: .8rem; margin-top: .6rem; }
+.details-card { padding: clamp(1.3rem, 4vw, 2rem); display: grid; gap: 1.1rem; }
+.details-card:hover { transform: none; box-shadow: var(--sh-1); }
+.form-grid { display: grid; gap: 1.1rem; }
+.field-err { margin: 0; font-size: .85rem; color: #8a2d16; }
+.field input[aria-invalid='true'] { border-color: #c4553a; }
+@media (min-width: 640px) { .how-card { grid-template-columns: repeat(2, 1fr); } .form-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
+@media (min-width: 900px) { .how-card { grid-template-columns: repeat(4, 1fr); } .role-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .role-card, .role-card:hover { transform: none; transition: none; } }
+.field { min-width: 0; }
+.field input { width: 100%; min-width: 0; }
+@media (min-width: 640px) { .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); } }
