@@ -32,8 +32,6 @@ export default function Auth() {
   const [needName, setNeedName] = useState(false); // signed in with an email that has no account yet
   const [cooldown, setCooldown] = useState(0);
   const codeRef = useRef(null);
-  const [dev, setDev] = useState({ enabled: false, open: false, key: '', email: 'admin@secretsanta.dev' });
-  useEffect(() => { api('/auth/dev').then((d) => setDev((p) => ({ ...p, enabled: d.enabled }))).catch(() => {}); }, []);
 
   useEffect(() => { if (step === 'code') codeRef.current?.focus(); }, [step]);
   useEffect(() => {
@@ -56,17 +54,6 @@ export default function Auth() {
       setStep('code');
       setCooldown(30);
     } catch (err) { setError(msg(err)); } finally { setBusy(false); }
-  }
-
-  async function devLogin(e) {
-    e.preventDefault();
-    setError(''); setBusy(true);
-    try {
-      await api('/auth/dev', { method: 'POST', body: { key: dev.key, email: dev.email } });
-      const me = await api('/me');
-      setUser(me.user);
-      navigate(safeNext(nextParam, me.user.role ? '/group' : '/options'), { replace: true });
-    } catch (err) { setError(err.code === 'wrong_key' ? 'Wrong developer key.' : msg(err)); setBusy(false); }
   }
 
   async function verify(e) {
@@ -144,21 +131,6 @@ export default function Auth() {
                 <button type="button" className="linkish" onClick={() => { setStep('form'); setCode(''); setError(''); }}>Use a different email</button>
               </div>
             </>
-          )}
-          {dev.enabled && step === 'form' && (
-            <div className="dev-box">
-              <button type="button" className="linkish" aria-expanded={dev.open} onClick={() => setDev((p) => ({ ...p, open: !p.open }))}>Developer access</button>
-              {dev.open && (
-                <form onSubmit={devLogin} noValidate>
-                  <div className="field"><label htmlFor="dev-email">Dev email</label>
-                    <input id="dev-email" value={dev.email} onChange={(e) => setDev((p) => ({ ...p, email: e.target.value }))} /></div>
-                  <div className="field"><label htmlFor="dev-key">Developer key</label>
-                    <input id="dev-key" type="password" autoComplete="off" value={dev.key} onChange={(e) => setDev((p) => ({ ...p, key: e.target.value }))} /></div>
-                  {error && <p className="auth-err" role="alert">{error}</p>}
-                  <button className="btn btn-ghost auth-submit" disabled={busy || !dev.key}>Enter as developer</button>
-                </form>
-              )}
-            </div>
           )}
         </div>
       </div>
