@@ -266,6 +266,3 @@
 .field input { width: 100%; min-width: 0; }
 @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); } }
 
-/* Developer access (only rendered while DEV_ADMIN_KEY is set on the server) */
-.dev-box { margin-top: .6rem; padding-top: 1rem; border-top: 1px dashed var(--line); display: grid; gap: .8rem; }
-.dev-box form { display: grid; gap: .9rem; }
