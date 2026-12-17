@@ -88,9 +88,13 @@ Both live inside `Layout` (header + footer) and `RequireAuth`.
 - Header: signed-in state shows first name + **Sign out** as a ghost pill (`.signout`, brand fill on hover).
 - Redirect rule after sign in: no role → `/options`, otherwise `/group`.
 
+## 10c. Developer access (temporary)
+On `/auth`, below the form, a dashed-border "Developer access" disclosure (email + password-type key) appears **only while `DEV_ADMIN_KEY` is set on the server**. It signs in as `admin@secretsanta.dev` (or any `name@secretsanta.dev`, handy for testing groups with several accounts). Real email addresses are rejected. Delete the env var (or `api/auth/dev.js`) before launch.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
 - 0.3.0 — Phase 1: email-code sign in/up page, session cookie, protected routes, header sign-out.
 - 0.3.1 — Auth page is now chrome-free split screen with Back to home, segmented code boxes.
 - 0.4.0 — Phase 2: role selection, delivery details, Sign out pill, profile API.
+- 0.4.1 — Temporary key-protected developer login.
