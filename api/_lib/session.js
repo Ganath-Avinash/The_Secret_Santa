@@ -27,7 +27,7 @@ export async function currentUser(req) {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key());
-    const [u] = await db()`select id, name, email, role, address, created_at from users where id = ${payload.sub}`;
+    const [u] = await db()`select id, name, email, role, phone, address_line as "addressLine", city, state, pincode, created_at as "createdAt" from users where id = ${payload.sub}`;
     return u || null;
   } catch {
     return null;

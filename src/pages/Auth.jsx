@@ -14,12 +14,12 @@ const MESSAGES = {
   invalid_input: 'Enter the 6-digit code from your email.',
 };
 const msg = (e) => (e instanceof ApiError && MESSAGES[e.code]) || 'Something went wrong. Please try again.';
-const safeNext = (n) => (n && /^\/[a-z0-9/_-]*$/i.test(n) && !n.startsWith('//') ? n : '/options');
+const safeNext = (n, fallback) => (n && /^\/[a-z0-9/_-]*$/i.test(n) && !n.startsWith('//') ? n : fallback);
 
 export default function Auth() {
   const [params, setParams] = useSearchParams();
   const mode = params.get('mode') === 'signup' ? 'signup' : 'signin';
-  const next = safeNext(params.get('next'));
+  const nextParam = params.get('next');
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
 
@@ -40,7 +40,7 @@ export default function Auth() {
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  if (user) return <Navigate to={next} replace />;
+  if (user) return <Navigate to={safeNext(nextParam, user.role ? '/group' : '/options')} replace />;
 
   const switchMode = (m) => { setParams({ mode: m, ...(params.get('next') ? { next: params.get('next') } : {}) }); setError(''); setStep('form'); setCode(''); };
 
@@ -61,9 +61,10 @@ export default function Auth() {
     setError('');
     setBusy(true);
     try {
-      const d = await api('/auth/verify', { method: 'POST', body: { name: name.trim(), email, code } });
-      setUser(d.user);
-      navigate(next, { replace: true });
+      await api('/auth/verify', { method: 'POST', body: { name: name.trim(), email, code } });
+      const me = await api('/me'); // full profile (role, address) for smart redirect
+      setUser(me.user);
+      navigate(safeNext(nextParam, me.user.role ? '/group' : '/options'), { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.code === 'name_required') { setNeedName(true); setError('No account for this email yet. Add your name to create one.'); }
       else setError(msg(err));

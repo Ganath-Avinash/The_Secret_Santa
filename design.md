@@ -81,8 +81,16 @@ Skip link, landmark roles, one `h1`, visible focus, `aria-expanded/controls` on 
 ## 10a. Auth page (`/auth`, Phase 1)
 Standalone split screen, **outside `Layout`** (no announcement bar, header or footer). Left pane (cream): pill **Back to home** button top-left, centred form column (max 420px) with step pill, Fraunces h1, tabs Sign in / Sign up (`--sage` track, `--brand` active), fields with 54px inputs and a soft accent focus halo. Step 2 shows the code as **six boxes** (Fraunces digits; one transparent `<input autocomplete="one-time-code">` overlays them so paste and SMS autofill work), resend with 30 s cooldown, "use a different email". Right pane (≥900px, 1.1fr): full-bleed `invites.webp` under a `--brand-ink` gradient, glass gift badge, display headline with italic *secret*, glass card with three bullets. Form fades up on load (disabled under reduced motion). Errors in `role="alert"`. Tokens only, so all four seasons work.
 
+## 10b. Onboarding pages (Phase 2)
+Both live inside `Layout` (header + footer) and `RequireAuth`.
+- **`/options`** (Step 1 of 3): pill, h1 with first name, a sage "how it works" strip (4 numbered items; 1 col → 2 at 640 → 4 at 900), then three **radio cards** (`role="radiogroup"`, buttons with `role="radio"`): icon tile, kraft `O / O + P / P` tag, Fraunces title, blurb. Selected = brand border + soft ring + check badge. Continue saves the role (`PATCH /api/me`).
+- **`/details`** (Step 2 of 3): single `.card` form. Name + optional mobile; participants (O+P, P) also get street, city, state, PIN (organizer-only gets no address, explained in the subtitle). Inline `.field-err` messages, `aria-invalid`. Back / Save and continue.
+- Header: signed-in state shows first name + **Sign out** as a ghost pill (`.signout`, brand fill on hover).
+- Redirect rule after sign in: no role → `/options`, otherwise `/group`.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
 - 0.3.0 — Phase 1: email-code sign in/up page, session cookie, protected routes, header sign-out.
 - 0.3.1 — Auth page is now chrome-free split screen with Back to home, segmented code boxes.
+- 0.4.0 — Phase 2: role selection, delivery details, Sign out pill, profile API.
