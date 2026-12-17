@@ -1,10 +1,28 @@
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { api, ApiError } from '../lib/api.js';
 
-// Stub for Phase 0. Phase 1 loads /api/me here and exposes sign in/out.
-const AuthContext = createContext({ user: null, loading: false });
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  return <AuthContext.Provider value={{ user: null, loading: false }}>{children}</AuthContext.Provider>;
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    api('/me')
+      .then((d) => alive && setUser(d.user))
+      .catch((e) => { if (!(e instanceof ApiError) || e.status !== 401) console.error(e); })
+      .finally(() => alive && setLoading(false));
+    return () => { alive = false; };
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await api('/auth/logout', { method: 'POST' }).catch(() => {});
+    setUser(null);
+  }, []);
+
+  const value = useMemo(() => ({ user, loading, setUser, signOut }), [user, loading, signOut]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

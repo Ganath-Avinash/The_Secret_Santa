@@ -3,10 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import Icon from './Icon.jsx';
 import { navLinks } from '../data/routes.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const { user, signOut } = useAuth();
 
   useEffect(() => { setOpen(false); }, [loc.pathname, loc.hash]);
   useEffect(() => {
@@ -39,8 +41,17 @@ export default function Header() {
             })}
           </nav>
           <div className="header-actions">
-            <Link to="/auth?mode=signin" className="signin"><Icon name="user" /> Sign in</Link>
-            <Link to="/auth?mode=signup" className="btn btn-primary">Start a draw</Link>
+            {user ? (
+              <>
+                <span className="signin"><Icon name="user" /> {user.name.split(' ')[0]}</span>
+                <button type="button" className="signout" onClick={signOut}>Sign out</button>
+              </>
+            ) : (
+              <>
+                <Link to="/auth?mode=signin" className="signin"><Icon name="user" /> Sign in</Link>
+                <Link to="/auth?mode=signup" className="btn btn-primary">Start a draw</Link>
+              </>
+            )}
             <button type="button" className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)}>
               <Icon name={open ? 'x' : 'menu'} />
             </button>
@@ -50,7 +61,7 @@ export default function Header() {
           <div className="drawer" id="mobile-menu">
             <nav aria-label="Mobile">
               {navLinks.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}
-              <Link to="/auth?mode=signin">Sign in</Link>
+              {user ? <button type="button" className="signout" onClick={signOut}>Sign out</button> : <Link to="/auth?mode=signin">Sign in</Link>}
             </nav>
             <Link to="/auth?mode=signup" className="btn btn-primary">Start a draw</Link>
           </div>
