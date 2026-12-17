@@ -78,6 +78,10 @@ Skip link, landmark roles, one `h1`, visible focus, `aria-expanded/controls` on 
 ## 10. Routes & future pages
 `/` landing · `/auth` · `/options` · `/details` · `/group` · `/wishlist` · `/game` (all placeholders via `PlaceholderPage`, one file per page in `src/pages/` when built). Layout (`Header`/`Footer`) is shared through `Layout`.
 
+## 10a. Auth page (`/auth`, Phase 1)
+Two-column card (max 980px): form on the left, brand panel on the right (hidden <900px). Panel = `--brand` gradient + `invites.webp` at 18% (luminosity), headline with italic *secret*, three trust bullets. Tabs Sign in / Sign up (pill, `--sage` track, `--brand` active). Step 1: name (sign up only) + email; step 2: 6-digit code (`.code-input`, `autocomplete=one-time-code`), 30 s resend cooldown, "use a different email". Errors in `role="alert"`. Signed-in header shows first name + Sign out. All pages except `/` and `/auth` are wrapped in `RequireAuth`.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
+- 0.3.0 — Phase 1: email-code sign in/up page, session cookie, protected routes, header sign-out.
