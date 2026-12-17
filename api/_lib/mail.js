@@ -2,6 +2,8 @@
 export async function sendMail({ to, subject, html, text }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
+    // Never pretend to send in production: fail loudly so a missing key is noticed, and never log codes there.
+    if (process.env.VERCEL) throw new Error('RESEND_API_KEY is not set');
     console.log(`\n[mail:dev] to=${to} subject=${subject}\n${text}\n`);
     return { dev: true };
   }
