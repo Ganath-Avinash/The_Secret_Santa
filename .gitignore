@@ -4,3 +4,4 @@ imgs/
 .vite
 *.log
 .env*
+.env.local

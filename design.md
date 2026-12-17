@@ -80,3 +80,4 @@ Skip link, landmark roles, one `h1`, visible focus, `aria-expanded/controls` on 
 
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
+- 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
