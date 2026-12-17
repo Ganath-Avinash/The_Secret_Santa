@@ -1,0 +1,33 @@
+import { Link } from 'react-router-dom';
+import Logo from './Logo.jsx';
+
+const cols = [
+  { h: 'Product', items: [['How it works', '/#how'], ['Roles', '/#roles'], ['Features', '/#features'], ['Seasons', '/#seasons']] },
+  { h: 'Get started', items: [['Sign up', '/auth?mode=signup'], ['Sign in', '/auth?mode=signin'], ['Choose a role', '/options'], ['Join a group', '/group']] },
+  { h: 'More', items: [['FAQ', '/#faq'], ['Wishlists', '/wishlist'], ['Games', '/game'], ['Newsletter', '/#newsletter']] },
+];
+
+export default function Footer() {
+  return (
+    <footer className="footer">
+      <div className="container">
+        <div className="foot-grid">
+          <div>
+            <Logo />
+            <p>Private gift draws for friends, families and teams, with quiet dropout repair when plans change.</p>
+          </div>
+          {cols.map((c) => (
+            <nav key={c.h} aria-label={c.h}>
+              <h4>{c.h}</h4>
+              <ul>{c.items.map(([t, to]) => <li key={t}><Link to={to}>{t}</Link></li>)}</ul>
+            </nav>
+          ))}
+        </div>
+        <div className="foot-bar">
+          <span>© {new Date().getFullYear()} The Secret Santa. All rights reserved.</span>
+          <span>Made with care for quiet surprises.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

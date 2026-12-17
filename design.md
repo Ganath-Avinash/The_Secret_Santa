@@ -1,0 +1,82 @@
+# The Secret Santa — Design System (`design.md`)
+
+Source of truth for the UI. If the UI changes, update this file in the same commit.
+
+## 0. Plan (landing page v0.1)
+1. Stack: **Vite + React 18 + React Router**, plain CSS with design tokens (CSS variables). No Tailwind: seasonal theming maps 1:1 to variables and keeps the bundle small.
+2. Landing page only (`/`). Spec pages exist as **placeholder routes** so CTAs never 404: `/auth`, `/options`, `/details`, `/group`, `/wishlist`, `/game`.
+3. Layout follows the supplied reference (announcement bar → header → hero → trust row → cards → feature grid → split bands → newsletter → dark footer), re-branded for Secret Santa. Motion/interaction follows `eg.mp4`: soft scroll reveals, numbered step cards, and a **wax-sealed envelope that opens with confetti** to reveal a match.
+4. No fabricated testimonials or user counts (not real yet). A FAQ replaces the "reviews" row.
+
+## 1. Brand
+- Name: **The Secret Santa** — "private gift draws with quiet dropout repair".
+- Voice: warm, calm, plainspoken. Privacy and reassurance over hype.
+- Logo: inline SVG gift mark + wordmark (Fraunces).
+
+## 2. Tokens (`src/styles/tokens.css`)
+Neutral/brand tokens (all themes):
+
+| Token | Value | Use |
+|---|---|---|
+| `--cream` | `#faf7f0` | page background |
+| `--paper` | `#fffdf8` | cards |
+| `--kraft` | `#c9a779` | kraft accents, tags |
+| `--ink` | `#2b2f24` | body text (contrast ≥ 12:1 on cream) |
+| `--ink-soft` | `#5b6150` | secondary text (≥ 5.5:1) |
+| `--line` | `#e4dcc9` | borders |
+
+Seasonal tokens (set on `<html data-theme="…">`, default **winter**):
+
+| Token | Winter | Spring | Summer | Autumn |
+|---|---|---|---|---|
+| `--brand` (olive/sage, buttons, footer) | `#4a5239` | `#4f6b45` | `#2f6b5e` | `#6b4a2c` |
+| `--brand-ink` (hover) | `#394029` | `#3c5434` | `#23524a` | `#533820` |
+| `--sage` (soft surface) | `#dfe5d2` | `#e3eed6` | `#d6ece6` | `#f0e1cc` |
+| `--accent` (ribbon / highlights) | `#8a9a6a` | `#d98aa0` | `#e8a33d` | `#b5532a` |
+| `--hero-wash` (gradient over hero photo) | cream | blush-cream | sun-cream | amber-cream |
+
+Rules: text on `--brand` is always `#fffdf8`; focus ring `3px` `--accent` + offset 2px; every theme must keep body contrast ≥ 4.5:1.
+
+## 3. Typography
+- Headings: **Fraunces Variable** (self-hosted via `@fontsource-variable/fraunces`), weights 500–600; italic used for the "script" accent words (e.g. *Secret Santa*).
+- Body/UI: **Inter Variable**.
+- Scale (fluid, `clamp`): h1 `2.6→4.6rem`, h2 `1.9→2.8rem`, h3 `1.25rem`, body `1rem/1.65`, eyebrow `.75rem` uppercase, tracking `.14em`.
+
+## 4. Spacing, shape, elevation
+- Container max `1200px`, gutters `20px` (mobile) / `32px` (≥768).
+- Section rhythm `clamp(56px, 8vw, 104px)` vertical.
+- Radius: `--r-sm 8px`, `--r-md 14px`, `--r-lg 22px`, pill `999px`.
+- Shadow: `--sh-1` soft card, `--sh-2` raised/hover. Cards use paper bg + 1px `--line`.
+
+## 5. Components (`src/components/`)
+`AnnouncementBar`, `Header` (sticky, desktop nav + mobile drawer, Esc/overlay close, `aria-expanded`), `Button` (primary / ghost / light), `Hero`, `TrustRow`, `HowItWorks` (numbered cards), `Roles` (O / O+P / P), `EnvelopeReveal` (interactive demo), `Features`, `SplitBand` (image + copy), `SeasonSwitcher`, `Faq` (native `<details>`), `Newsletter` (validated form), `Footer`, `Reveal` (IntersectionObserver fade-up, disabled under `prefers-reduced-motion`), `Logo`, `Icons`.
+
+## 6. Landing sections (in order)
+1. Announcement bar — "Free to organise · Private by design".
+2. Header — Home, How it works, Roles, Features, Seasons, FAQ · Sign in · **Start a draw**.
+3. Hero — `hero.webp` (wide photo, text on left over cream wash), H1 "Make every gift exchange quietly magical", CTAs *Start a draw* (`/auth?mode=signup`) and *See how it works* (`#how`), 4-item trust row.
+4. How it works — 4 numbered cards: Create a group · Invite friends · Add wishlists · Draw & reveal.
+5. Pick your role — Organizer (`O`), Organizer + Participant (`O+P`), Participant (`P`), with what each sees (pairings shown / hidden).
+6. Find your match — wax-seal envelope; click/Enter/Space opens, confetti, shows a sample match. Replay button. Reduced-motion: no confetti, instant reveal.
+7. Features grid — Quiet dropout repair, pairing rules, budget-tier random pools (10–20 people), 3–10 item wishlists, anonymous nudge, order proof & dates.
+8. Split band A — "Quiet dropout repair" (`invites.webp`).
+9. Split band B — "Wishlists that make it easy" (`wishlist.webp`).
+10. Seasons — live theme switcher (Spring / Summer / Autumn / Winter), persisted in `localStorage`.
+11. FAQ (6 items).
+12. Newsletter — email validation (regex + inline `aria-live` error/success); no backend yet.
+13. Footer — dark brand green, columns Product / Help / About / Contact, © line.
+
+## 7. Responsiveness
+Breakpoints: `640`, `900`, `1100`. Mobile-first. Hero stacks (photo becomes a banner above copy at <900). Cards: 1 col → 2 (≥640) → 3/4 (≥900/1100). Nav collapses into a drawer <900. Touch targets ≥ 44px.
+
+## 8. Accessibility
+Skip link, landmark roles, one `h1`, visible focus, `aria-expanded/controls` on menu, form labels + `aria-describedby` errors, `prefers-reduced-motion` honoured, meaningful `alt` text, decorative images `alt=""`.
+
+## 9. Seasonal theme hooks
+`<html data-theme="winter|spring|summer|autumn">`. Components must use tokens only (no hard-coded brand colours). Add a season = add one block in `tokens.css` + one entry in `src/data/seasons.js`. Authenticated pages later reuse the same switcher and the shared `Header`/`Footer`.
+
+## 10. Routes & future pages
+`/` landing · `/auth` · `/options` · `/details` · `/group` · `/wishlist` · `/game` (all placeholders via `PlaceholderPage`, one file per page in `src/pages/` when built). Layout (`Header`/`Footer`) is shared through `Layout`.
+
+## 11. Changelog
+- 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
