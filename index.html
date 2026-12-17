@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-theme="winter">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Secret Santa — private gift draws with quiet dropout repair</title>
+    <meta name="description" content="Run a private Secret Santa for friends, family or your team. Fair random draws, wishlists, budget matching and quiet dropout repair so nobody's surprise gets spoiled." />
+    <meta name="theme-color" content="#4a5239" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        var t = localStorage.getItem('ss-season');
+        if (['spring', 'summer', 'autumn', 'winter'].includes(t)) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

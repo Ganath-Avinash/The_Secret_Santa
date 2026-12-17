@@ -1,0 +1,42 @@
+/* Design tokens. Seasonal blocks override brand tokens only. See design.md §2. */
+:root {
+  --cream: #faf7f0;
+  --paper: #fffdf8;
+  --kraft: #c9a779;
+  --kraft-deep: #a8854f;
+  --ink: #2b2f24;
+  --ink-soft: #5b6150;
+  --line: #e4dcc9;
+  --on-brand: #fffdf8;
+
+  --font-head: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px;
+  --sh-1: 0 1px 2px rgb(43 47 36 / .06), 0 6px 18px rgb(43 47 36 / .07);
+  --sh-2: 0 2px 4px rgb(43 47 36 / .08), 0 16px 36px rgb(43 47 36 / .14);
+
+  --gutter: 20px;
+  --maxw: 1200px;
+  --section-y: clamp(56px, 8vw, 104px);
+  --header-h: 68px;
+}
+@media (min-width: 768px) { :root { --gutter: 32px; } }
+
+/* Winter (default) */
+:root, [data-theme='winter'] {
+  --brand: #4a5239; --brand-ink: #394029; --sage: #dfe5d2; --accent: #8a9a6a;
+  --hero-wash: #f6f2e8; --confetti-1: #c9a779; --confetti-2: #8a9a6a; --confetti-3: #e8d9b8;
+}
+[data-theme='spring'] {
+  --brand: #4f6b45; --brand-ink: #3c5434; --sage: #e3eed6; --accent: #d98aa0;
+  --hero-wash: #f8f1ee; --confetti-1: #d98aa0; --confetti-2: #9bc084; --confetti-3: #f3d9df;
+}
+[data-theme='summer'] {
+  --brand: #2f6b5e; --brand-ink: #23524a; --sage: #d6ece6; --accent: #e8a33d;
+  --hero-wash: #fbf4e4; --confetti-1: #e8a33d; --confetti-2: #4fb3a0; --confetti-3: #fbe3b0;
+}
+[data-theme='autumn'] {
+  --brand: #6b4a2c; --brand-ink: #533820; --sage: #f0e1cc; --accent: #b5532a;
+  --hero-wash: #f8ecd9; --confetti-1: #b5532a; --confetti-2: #d9922e; --confetti-3: #f1d3a4;
+}
