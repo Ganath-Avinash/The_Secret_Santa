@@ -6,7 +6,7 @@ import { api, ApiError } from '../lib/api.js';
 
 const MESSAGES = {
   invalid_email: 'Enter a valid email address.',
-  too_many_requests: 'Too many codes requested. Wait a few minutes and try again.',
+  too_many_requests: 'Too many codes requested for this email. Wait about 10 minutes and try again.',
   wrong_code: 'That code is not right. Check it and try again.',
   code_expired: 'That code has expired. Request a new one.',
   too_many_attempts: 'Too many wrong attempts. Request a new code.',
@@ -29,6 +29,7 @@ export default function Auth() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [needName, setNeedName] = useState(false); // signed in with an email that has no account yet
   const [cooldown, setCooldown] = useState(0);
   const codeRef = useRef(null);
 
@@ -63,7 +64,11 @@ export default function Auth() {
       const d = await api('/auth/verify', { method: 'POST', body: { name: name.trim(), email, code } });
       setUser(d.user);
       navigate(next, { replace: true });
-    } catch (err) { setError(msg(err)); setBusy(false); }
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'name_required') { setNeedName(true); setError('No account for this email yet. Add your name to create one.'); }
+      else setError(msg(err));
+      setBusy(false);
+    }
   }
 
   const digits = Array.from({ length: 6 }, (_, i) => code[i] || '');
@@ -103,6 +108,12 @@ export default function Auth() {
               <h1>Check your email</h1>
               <p className="auth-sub">We sent a 6-digit code to <strong>{email}</strong>. It expires in 10 minutes.</p>
               <form onSubmit={verify} noValidate>
+                {needName && (
+                  <div className="field">
+                    <label htmlFor="name2">Full name</label>
+                    <input id="name2" autoComplete="name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+                  </div>
+                )}
                 <div className="field">
                   <label htmlFor="code">Verification code</label>
                   <div className="code-boxes">
@@ -112,7 +123,7 @@ export default function Auth() {
                   </div>
                 </div>
                 {error && <p id="auth-err" className="auth-err" role="alert">{error}</p>}
-                <button className="btn btn-primary auth-submit" disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify and continue'} <Icon name="arrow" /></button>
+                <button className="btn btn-primary auth-submit" disabled={busy || code.length !== 6 || (needName && !name.trim())}>{busy ? 'Checking…' : 'Verify and continue'} <Icon name="arrow" /></button>
               </form>
               <div className="auth-links">
                 <button type="button" className="linkish" disabled={cooldown > 0 || busy} onClick={sendCode}>{cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}</button>
