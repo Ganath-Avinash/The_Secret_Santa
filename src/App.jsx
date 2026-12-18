@@ -11,6 +11,8 @@ import Join from './pages/Join.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 import Notifications from './pages/Notifications.jsx';
 import HowItWorksPage from './pages/HowItWorks.jsx';
+import Account from './pages/Account.jsx';
+import { Privacy, Terms } from './pages/Legal.jsx';
 import Task from './pages/Task.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -23,6 +25,9 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Landing />} />
         <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="account" element={<RequireAuth><Account /></RequireAuth>} />
         <Route path="options" element={<RequireAuth><Options /></RequireAuth>} />
         <Route path="details" element={<RequireAuth><Details /></RequireAuth>} />
         <Route path="group" element={<RequireAuth needRole><Groups /></RequireAuth>} />
@@ -31,7 +36,7 @@ export default function App() {
         <Route path="wishlist" element={<RequireAuth needRole><Wishlist /></RequireAuth>} />
         <Route path="notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
         <Route path="task/:token" element={<RequireAuth><Task /></RequireAuth>} />
-        {placeholderRoutes.filter((r) => !["auth", "options", "details", "group", "wishlist", "notifications", "task"].includes(r.path)).map((r) => (
+        {placeholderRoutes.filter((r) => !["auth", "options", "details", "group", "wishlist", "notifications", "task", "account", "privacy", "terms"].includes(r.path)).map((r) => (
           <Route key={r.path} path={r.path} element={<RequireAuth><PlaceholderPage {...r} /></RequireAuth>} />
         ))}
         <Route path="*" element={<NotFound />} />
