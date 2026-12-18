@@ -32,6 +32,8 @@ export default handler(async (req, res) => {
                 from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status <> 'removed' order by m.is_organizer desc, m.invited_at`
     : await sql`select m.id, m.status, m.is_organizer as "isOrganizer", m.is_participant as "isParticipant", u.name
                 from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status = 'joined' order by m.joined_at`;
+  const bought = await sql`select m.id as "memberId" from purchases p join members m on m.group_id = p.group_id and m.user_id = p.giver_id where p.group_id = ${id}`;
+  const boughtIds = new Set(bought.map((b) => b.memberId));
   const participants = rows.filter((m) => m.status === 'joined' && m.isParticipant).length;
 
   const ready = group.status === 'open' ? await readiness(sql, id) : [];
@@ -43,7 +45,8 @@ export default handler(async (req, res) => {
       startsAt: group.starts_at, minSize: group.min_size, maxSize: group.max_size, fillDeadline: group.fill_deadline, participants,
       inviteCode: isOrganizer && group.kind === 'private' ? group.invite_code : null,
     },
-    members: rows.map((m) => ({ ...m, isMe: m.id === me?.id })),
+    purchases: { count: bought.length },
+    members: rows.map((m) => ({ ...m, isMe: m.id === me?.id, ...(isOrganizer ? { purchased: boughtIds.has(m.id) } : {}) })),
     me: { isOrganizer, isParticipant: Boolean(me?.is_participant) },
   });
 });

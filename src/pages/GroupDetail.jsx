@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { inviteLink } from '../lib/groups.js';
+import PurchaseCard from '../components/PurchaseCard.jsx';
 import { timeline } from '../lib/timeline.js';
 import { groupMsg } from '../lib/groupErrors.js';
 
@@ -94,6 +95,9 @@ export default function GroupDetail() {
           );
         })()}
 
+        {g.status === 'running' && me.isParticipant && target && <PurchaseCard groupId={id} budget={g.budget} onChange={load} />}
+        {g.status === 'running' && <p className="onb-sub">{data.purchases.count} of {g.participants} gifts bought so far.</p>}
+
         {drawn && target && (
           <div className="card panel reveal">
             <span className="pill">You are the Secret Santa for</span>
@@ -154,6 +158,8 @@ export default function GroupDetail() {
                 <span className="m-tags">
                   {m.isOrganizer && <span className="gtag gtag-org">{m.isParticipant ? 'Organizer + player' : 'Organizer'}</span>}
                   {m.status === 'invited' && <span className="gtag">Invited</span>}
+                  {m.purchased && <span className="gtag gtag-org">Bought</span>}
+                  {m.purchased && g.kind === 'private' && <a className="linkish" href={`/api/proof?groupId=${id}&memberId=${m.id}`} target="_blank" rel="noreferrer noopener">View proof</a>}
                 </span>
                 {open && !m.isOrganizer && (me.isOrganizer || m.isMe) && (
                   <button className="linkish" onClick={() => remove(m, m.isMe)}>{m.isMe ? 'Leave' : 'Remove'}</button>

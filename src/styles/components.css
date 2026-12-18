@@ -337,3 +337,7 @@
 .tline li { display: grid; gap: .15rem; padding: .8rem 1rem; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--paper); }
 .tline li span { font-size: .88rem; color: var(--ink-soft); }
 .tline li.is-done { background: var(--sage); border-color: transparent; }
+
+/* Purchase proof (Phase 7) */
+.proof-img { max-width: min(100%, 360px); max-height: 320px; object-fit: contain; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--cream); }
+.field input[type="file"] { padding: .6rem; background: var(--paper); border: 1.5px dashed var(--line); border-radius: var(--r-md); }
