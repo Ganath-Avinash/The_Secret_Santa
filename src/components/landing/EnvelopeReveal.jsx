@@ -14,22 +14,25 @@ function makeConfetti() {
 }
 
 export default function EnvelopeReveal() {
-  const [open, setOpen] = useState(false);
+  // closed -> open -> closing -> closed. The motion itself is CSS keyframes (see .env.open / .env.closing), so it cannot be left half-done by a timer.
+  const [state, setState] = useState('closed');
+  const open = state === 'open';
   const [idx, setIdx] = useState(0);
   const [bits, setBits] = useState([]);
   const timer = useRef();
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const openIt = () => {
-    if (open) return;
-    setOpen(true);
+    if (state !== 'closed') return;
+    setState('open');
     if (!reduce) {
-      setBits(makeConfetti());
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setBits([]), 2000);
+      timer.current = setTimeout(() => { setBits(makeConfetti()); timer.current = setTimeout(() => setBits([]), 1800); }, 1100);
     }
   };
-  const reseal = () => { setOpen(false); setBits([]); setIdx((i) => (i + 1) % sample.length); };
+  const reseal = () => { if (state !== 'open') return; clearTimeout(timer.current); setBits([]); setState('closing'); };
+  // The seal returning is the last step, so it is the signal that the envelope is closed (and the next name can be swapped in unseen).
+  const onCardEnd = (e) => { if (state === 'closing' && e.animationName === 'env-seal') { setState('closed'); setIdx((i) => (i + 1) % sample.length); } };
 
   return (
     <section id="match" className="section" aria-labelledby="match-title">
@@ -42,7 +45,7 @@ export default function EnvelopeReveal() {
           <button type="button" className="btn btn-ghost" onClick={reseal} disabled={!open}>Seal it again</button>
         </Reveal>
         <Reveal className="env-stage" delay={0.1}>
-          <button type="button" className={`env${open ? ' open' : ''}`} onClick={openIt} aria-label={open ? `Envelope open. Your sample match is ${sample[idx]}` : 'Open the sealed envelope to reveal a sample match'} aria-disabled={open}>
+          <button type="button" className={`env${state === 'closed' ? '' : ' ' + state}`} onClick={openIt} onAnimationEnd={onCardEnd} aria-label={open ? `Envelope open. Your sample match is ${sample[idx]}` : 'Open the sealed envelope to reveal a sample match'} aria-disabled={open}>
             <span className="env-back" />
             <span className="env-card" aria-hidden={!open}>
               <small>Your Secret Santa match</small>
