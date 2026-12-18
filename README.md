@@ -37,7 +37,7 @@ Two terminals: `npm run api` (functions on :3001, reads `.env.local`) and `npm r
 
 ## Privacy
 
-- We keep: your name, email, role, shipping address (shown only to your Santa after the draw), wishlists, chat messages, task answers and purchase proof images.
+- We keep: your name, email, role, shipping address (stored for delivery; the app does not show it to other players), wishlists, chat messages, task answers and purchase proof images.
 - Your Santa's identity is never sent to you before the reveal; the organizer of a private group can see proof images but not who gives to whom until the reveal.
 - Sign-in uses one-time email codes; no passwords are stored.
 - Deleting a group removes its draw, chat, tasks, proofs and thank-yous.
