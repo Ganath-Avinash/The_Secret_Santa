@@ -15,8 +15,11 @@
   background: linear-gradient(100deg, var(--brand) 0 42%, var(--kraft-deep) 50%, var(--brand) 58% 100%);
   background-size: 260% 100%; background-position: 0 0;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: m-sheen 2.6s var(--ease-in-out) .7s both;
+  /* Plays once on load, then rests at 0 0. Hovering sweeps the same light across again (and back when the pointer leaves). */
+  animation: m-sheen 2.6s var(--ease-in-out) .7s backwards;
+  transition: background-position 1.6s var(--ease-in-out);
 }
+@media (hover: hover) and (pointer: fine) { .hero-copy h1:hover .script { background-position: 100% 0; } }
 @keyframes m-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes m-settle { from { opacity: 0; transform: scale(1.04); } }
 @keyframes m-sheen { from { background-position: 100% 0; } }

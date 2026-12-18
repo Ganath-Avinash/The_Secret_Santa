@@ -34,9 +34,6 @@ export default function Header() {
 
   return (
     <>
-      <div className="announce" role="note">
-        <span>Free to organise</span><span>Private by design</span>
-      </div>
       <header className={`header${scrolled ? ' scrolled' : ''}`}>
         <div className="container header-in">
           <Logo />

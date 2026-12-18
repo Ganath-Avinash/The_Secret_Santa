@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import Reveal from '../Reveal.jsx';
 
 const items = [
@@ -10,6 +11,41 @@ const items = [
   ['How is my email verified?', 'We email you a 6-digit code each time you sign in. There are no passwords to remember or leak.'],
 ];
 
+// Smooth open and close. The browser's own <details> toggles instantly, so we animate the answer's height
+// with the Web Animations API and only flip `open` at the right moment. Interrupting mid-way reverses from where it is.
+function Item({ q, a }) {
+  const ref = useRef(null);
+  const anim = useRef(null);
+  const toggle = (e) => {
+    e.preventDefault();
+    const d = ref.current;
+    const panel = d.querySelector('.faq-a');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const closing = d.open && d.dataset.closing !== '1';
+    const from = d.open ? panel.getBoundingClientRect().height : 0;
+    anim.current?.cancel();
+    if (closing) {
+      d.dataset.closing = '1';
+      if (reduce) { d.open = false; delete d.dataset.closing; return; }
+      anim.current = panel.animate([{ height: from + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      anim.current.onfinish = () => { d.open = false; delete d.dataset.closing; anim.current = null; };
+    } else {
+      delete d.dataset.closing;
+      d.open = true;
+      if (reduce) return;
+      const to = panel.scrollHeight;
+      anim.current = panel.animate([{ height: from + 'px', opacity: from ? 1 : 0 }, { height: to + 'px', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      anim.current.onfinish = () => { anim.current = null; };
+    }
+  };
+  return (
+    <details ref={ref}>
+      <summary onClick={toggle}>{q}</summary>
+      <div className="faq-a"><p>{a}</p></div>
+    </details>
+  );
+}
+
 export default function Faq() {
   return (
     <section id="faq" className="section alt-bg" aria-labelledby="faq-title">
@@ -20,7 +56,7 @@ export default function Faq() {
         </Reveal>
         <Reveal className="faq">
           {items.map(([q, a]) => (
-            <details key={q}><summary>{q}</summary><p>{a}</p></details>
+            <Item key={q} q={q} a={a} />
           ))}
         </Reveal>
       </div>
