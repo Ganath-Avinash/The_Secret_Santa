@@ -5,7 +5,7 @@ import Icon from './Icon.jsx';
 const cols = [
   { h: 'Product', items: [['How it works', '/#how'], ['Roles', '/#roles'], ['Features', '/#features'], ['Colours', '/#colours']] },
   { h: 'Get started', items: [['Sign up', '/auth?mode=signup'], ['Sign in', '/auth?mode=signin'], ['Choose a role', '/options'], ['Join a group', '/group']] },
-  { h: 'More', items: [['Full guide', '/how-it-works'], ['FAQ', '/#faq'], ['Privacy', '/how-it-works#privacy'], ['Wishlists', '/wishlist']] },
+  { h: 'More', items: [['Full guide', '/how-it-works'], ['FAQ', '/#faq'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Wishlists', '/wishlist']] },
 ];
 
 export default function Footer() {

@@ -49,7 +49,7 @@ export default function Header() {
               <>
                 <Link to="/group" className="btn btn-primary btn-sm">My groups</Link>
                 <Bell />
-                <span className="signin"><Icon name="user" /> {user.name.split(' ')[0]}</span>
+                <Link to="/account" className="signin" aria-label="Your account"><Icon name="user" /> {user.name.split(' ')[0]}</Link>
                 <button type="button" className="signout" onClick={signOut}>Sign out</button>
               </>
             ) : (
@@ -67,7 +67,7 @@ export default function Header() {
           <div className="drawer" id="mobile-menu">
             <nav aria-label="Mobile">
               {navLinks.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}
-              {user ? <button type="button" className="signout" onClick={signOut}>Sign out</button> : <Link to="/auth?mode=signin">Sign in</Link>}
+              {user ? <><Link to="/account">Your account</Link><button type="button" className="signout" onClick={signOut}>Sign out</button></> : <Link to="/auth?mode=signin">Sign in</Link>}
             </nav>
             {user ? <Link to="/group" className="btn btn-primary">My groups</Link> : <Link to="/auth?mode=signup" className="btn btn-primary">Start a draw</Link>}
           </div>

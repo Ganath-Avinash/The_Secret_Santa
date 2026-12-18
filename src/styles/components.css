@@ -502,3 +502,17 @@
 .contrast > span { margin: 0; }
 .contrast .chip { min-width: 7.5rem; }
 .contrast-opts { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* Legal pages and account */
+.legal h2 { font-size: 1.25rem; margin: 1.6rem 0 .4rem; }
+.legal p, .legal li { color: var(--ink-soft); line-height: 1.65; }
+.legal ul { padding-left: 1.2rem; display: grid; gap: .5rem; margin: .4rem 0; }
+.legal a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.acct-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.2rem 1.4rem; display: grid; gap: .5rem; justify-items: start; }
+.acct-card h2 { font-size: 1.1rem; margin: 0; }
+.acct-card p { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+.acct-danger { border-color: #d8a99b; }
+.acct-confirm { display: grid; gap: .8rem; width: 100%; margin-top: .4rem; }
+.btn-danger { background: #a63d22; color: #fff; border: 1.5px solid #a63d22; }
+.btn-danger:hover:not(:disabled) { background: #8a2d16; }
+.btn-danger:disabled { opacity: .55; cursor: not-allowed; }
