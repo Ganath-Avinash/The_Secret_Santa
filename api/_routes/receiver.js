@@ -4,7 +4,7 @@ import { currentUser } from '../_lib/session.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
-// The ONLY place an assignment is read: you get the person you give to, never who gives to you.
+// Who you give to (name only). Their wishlist is read through /peek, which alerts them.
 export default handler(async (req, res) => {
   if (!allow(req, res, ['GET'])) return;
   const user = await currentUser(req);
@@ -15,6 +15,5 @@ export default handler(async (req, res) => {
   const [row] = await sql`select a.receiver_id, u.name from assignments a join users u on u.id = a.receiver_id
     where a.group_id = ${groupId} and a.giver_id = ${user.id}`;
   if (!row) return json(res, 404, { error: 'not_found' });
-  const items = await sql`select id, title, url, price, note from wishlist_items where group_id = ${groupId} and user_id = ${row.receiver_id} order by position`;
-  json(res, 200, { receiver: { name: row.name }, items });
+  json(res, 200, { receiver: { name: row.name } });
 });

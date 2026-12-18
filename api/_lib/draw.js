@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { makeAssignments } from '../../src/lib/draw.js';
 import { isComplete } from '../../src/lib/wishlist.js';
+import { notifyDrawn } from './notify.js';
 import { poolReady } from '../../src/lib/timeline.js';
 
 // Readiness of a group's participants (joined, taking part): who still lacks a complete wishlist.
@@ -50,7 +51,7 @@ export async function drawReadyPools(sql) {
       const out = await drawGroup(tx, g.id, { dropIncomplete: true });
       return out.ok ? g.id : null;
     });
-    if (r) done.push(r);
+    if (r) { done.push(r); await notifyDrawn(sql, r).catch((e) => console.error('notify failed', e.message)); }
   }
   return done;
 }

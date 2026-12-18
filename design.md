@@ -108,6 +108,11 @@ Once names are drawn the group is *In play* and a **Day x of 7** card appears ab
 ## 10g. Purchase proof (Phase 7)
 Givers get a `PurchaseCard` while the group is running: *Mark as purchased* form (what, price at or under budget, dashed file input, live preview; photos are shrunk to 1280px JPEG in the browser), then a *Gift marked as bought* card with the proof image and Replace proof. Everyone sees "x of y gifts bought so far"; the organizer of a private group also sees a Bought tag and View proof link per member (never who gives to whom). Proof is stored in Postgres and served only through an authenticated endpoint.
 
+## 10h. Notifications and peek (Phase 8)
+- **Bell** in the header (circle, line icon, brand-coloured count badge, "9+" cap) links to **/notifications**: a list of `.mlist` rows, unread rows tinted with the accent, Open and Mark read links, "Mark all as read".
+- **Peek**: the reveal card shows the receiver's name only. "Peek at wishlist" reveals the list for 10 seconds with a "Hiding in Ns" timer and a shrinking meter; the receiver gets an anonymous "Someone peeked at your wishlist" alert (max one per 10 minutes).
+- Emails (same card style as invites) go out for the draw and the day-4 buy reminder; peeks stay in-app only.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -121,3 +126,4 @@ Givers get a `PurchaseCard` while the group is running: *Mark as purchased* form
 - 0.7.1 — API consolidated into one catch-all function (`api/[...route].js` + `api/_lib/router.js`, handlers in `api/_routes/`) because Vercel's free plan allows only 12 functions. New endpoints go in `_routes/` and the router map.
 - 0.8.0 — Phase 6: 7-day timeline (buy by day 5, deliver by day 7), automatic public draws (full pool, or after the 48 h window with 10+ ready people; pools without enough ready people get another 24 h), daily cron at /api/cron-tick protected by CRON_SECRET.
 - 0.9.0 — Phase 7: mark as purchased with proof upload (image validated server-side, giver and private-group organizer only, late flag after day 5).
+- 1.0.0 — Phase 8: in-app notifications + bell, draw and day-4 reminder emails, 10-second wishlist peek with anonymous alert (wishlist no longer returned with the receiver).
