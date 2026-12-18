@@ -8,7 +8,7 @@ const blank = () => ({ title: '', url: '', price: '', note: '' });
 
 function Picker() {
   const [groups, setGroups] = useState(null);
-  useEffect(() => { api('/groups').then((d) => setGroups(d.groups.filter((g) => g.status === 'open' || g.status === 'drawn'))).catch(() => setGroups([])); }, []);
+  useEffect(() => { api('/groups').then((d) => setGroups(d.groups.filter((g) => g.status === 'open'))).catch(() => setGroups([])); }, []);
   return (
     <section className="onb"><div className="onb-in">
       <span className="pill">Wishlist</span>

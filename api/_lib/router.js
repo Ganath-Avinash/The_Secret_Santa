@@ -7,6 +7,7 @@ import join from '../_routes/join.js';
 import pools from '../_routes/pools.js';
 import wishlist from '../_routes/wishlist.js';
 import draw from '../_routes/draw.js';
+import cronTick from '../_routes/cron-tick.js';
 import receiver from '../_routes/receiver.js';
 import authRequest from '../_routes/auth/request.js';
 import authVerify from '../_routes/auth/verify.js';
@@ -14,7 +15,7 @@ import authLogout from '../_routes/auth/logout.js';
 
 // Add every new endpoint here. Paths are relative to /api.
 export const routes = {
-  health, me, groups, group, 'group-members': groupMembers, join, pools, wishlist, draw, receiver,
+  health, me, groups, group, 'group-members': groupMembers, join, pools, wishlist, draw, receiver, 'cron-tick': cronTick,
   'auth/request': authRequest, 'auth/verify': authVerify, 'auth/logout': authLogout,
 };
 

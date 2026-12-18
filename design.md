@@ -102,6 +102,9 @@ All inside `Layout`, behind `RequireAuth needRole` (no role → `/options`).
 ## 10e. Draw and reveal (Phase 5)
 Group page, organizer: a *Draw names* card (readiness line, "Waiting on wishlists from: names", primary button with shuffle icon, disabled until ready). After the draw, participants see a `.reveal` card (brand border): pill "You are the Secret Santa for", large brand-colour name, their receiver's wishlist as `.mlist` rows with price tags and Open link. Nobody, including the organizer, sees who gives to whom. Wishlists stay editable until the group starts.
 
+## 10f. Timeline (Phase 6)
+Once names are drawn the group is *In play* and a **Day x of 7** card appears above the reveal: one line of guidance for the current phase (buying, delivery, ended) and a three-step `.tline` (Day 1 drawn, Day 5 buy by date, Day 7 delivered by date; reached steps use the sage fill). Wishlists lock at the draw. Public pools show a red note to anyone without a complete wishlist.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -113,3 +116,4 @@ Group page, organizer: a *Draw names* card (readiness line, "Waiting on wishlist
 - 0.6.0 — Phase 4: per-group wishlist (3 to 10 items, price at or under the group budget, optional link and note).
 - 0.7.0 — Phase 5: derangement draw (single shuffled ring, no self-draws), organizer-triggered, receiver-only access.
 - 0.7.1 — API consolidated into one catch-all function (`api/[...route].js` + `api/_lib/router.js`, handlers in `api/_routes/`) because Vercel's free plan allows only 12 functions. New endpoints go in `_routes/` and the router map.
+- 0.8.0 — Phase 6: 7-day timeline (buy by day 5, deliver by day 7), automatic public draws (full pool, or after the 48 h window with 10+ ready people; pools without enough ready people get another 24 h), daily cron at /api/cron-tick protected by CRON_SECRET.

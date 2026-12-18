@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { inviteLink } from '../lib/groups.js';
+import { timeline } from '../lib/timeline.js';
 import { groupMsg } from '../lib/groupErrors.js';
 
 const STATUS = { open: 'Open', drawn: 'Drawn', running: 'In play', revealed: 'Revealed', cancelled: 'Cancelled' };
@@ -80,6 +81,19 @@ export default function GroupDetail() {
           </div>
         </div>
 
+        {g.status === 'running' && g.startsAt && (() => {
+          const t = timeline(g.startsAt);
+          const fmt = (ms) => new Date(ms).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+          const steps = [['Day 1', 'Names drawn', t.day >= 1], ['Day 5', `Buy by ${fmt(t.buyBy)}`, t.phase !== 'buying'], ['Day 7', `Delivered by ${fmt(t.deliverBy)}`, t.phase === 'ended']];
+          return (
+            <div className="card panel">
+              <h2>Day {t.day} of 7</h2>
+              <p className="onb-sub">{t.phase === 'buying' ? 'Time to choose and buy a gift from their wishlist.' : t.phase === 'delivery' ? 'Purchase window is over. Gifts should be on their way.' : 'The week is up. Delivery should be complete.'}</p>
+              <ol className="tline">{steps.map(([d, label, done]) => <li key={d} className={done ? 'is-done' : ''}><strong>{d}</strong><span>{label}</span></li>)}</ol>
+            </div>
+          );
+        })()}
+
         {drawn && target && (
           <div className="card panel reveal">
             <span className="pill">You are the Secret Santa for</span>
@@ -94,6 +108,7 @@ export default function GroupDetail() {
           </div>
         )}
 
+        {open && me.isParticipant && g.kind === 'public' && !data.readiness.meComplete && <p className="auth-err" role="status">Add at least 3 wishlist items before the draw. People without a complete wishlist are left out of it.</p>}
         {open && me.isParticipant && <div><Link className="btn btn-ghost" to={`/wishlist?group=${id}`}>Edit my wishlist</Link></div>}
 
         {open && (

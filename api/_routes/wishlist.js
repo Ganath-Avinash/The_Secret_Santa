@@ -20,7 +20,7 @@ export default handler(async (req, res) => {
   if (!g) return json(res, 404, { error: 'not_found' });
 
   if (req.method === 'PUT') {
-    if (!['open', 'drawn'].includes(g.status)) return json(res, 409, { error: 'group_closed' });
+    if (g.status !== 'open') return json(res, 409, { error: 'group_closed' });
     const v = validateWishlist(req.body?.items, g.budget);
     if (hasErrors(v)) return json(res, 400, { error: 'invalid_wishlist', list: v.list, errors: v.errors });
     await sql.begin(async (tx) => {
