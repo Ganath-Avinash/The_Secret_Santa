@@ -19,7 +19,7 @@ export default handler(async (req, res) => {
   if (!t) return json(res, 404, { error: 'not_found' });
 
   if (req.method === 'POST') {
-    if (t.status !== 'running') return json(res, 409, { error: 'group_closed' });
+    if (t.status !== 'running' && t.status !== 'revealed') return json(res, 409, { error: 'group_closed' });
     const body = String(req.body?.body ?? '').trim();
     if (!body || body.length > 500) return json(res, 400, { error: 'invalid_message' });
     const [{ n }] = await sql`select count(*)::int as n from messages where group_id = ${groupId} and giver_id = ${t.giverId} and sender = ${side} and created_at > now() - interval '1 hour'`;
@@ -37,7 +37,9 @@ export default handler(async (req, res) => {
     where group_id = ${groupId} and giver_id = ${t.giverId} and visible_to in ('both', ${side === 'santa' ? 'santa' : 'receiver'})
     order by created_at limit 200`;
   json(res, 200, {
-    peer: side === 'santa' ? t.peerName : 'Your Santa',
+    // The receiver's view of their Santa is anonymous until the reveal.
+    peer: side === 'santa' || t.status === 'revealed' ? t.peerName : 'Your Santa',
+    revealed: t.status === 'revealed',
     messages: rows.map((m) => ({ mine: m.sender === side, system: m.sender === 'system', body: m.body, createdAt: m.createdAt })),
   });
 });

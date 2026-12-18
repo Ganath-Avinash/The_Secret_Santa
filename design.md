@@ -120,6 +120,11 @@ While a group is *In play*, each person sees up to two thread pairs (one as Sant
 - **/task/:token**: one-card page for the emailed one-time link; answer field, then a "Clue unlocked" card.
 Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue and the Santa a private dare; the receiver only ever sees "Your Santa".
 
+## 10j. Delivery and reveal (Phase 10)
+- **Thank-yous** card: `.meter` progress bar ("7 of 12 gifts confirmed"), organizer sees names still pending, the receiver sees a one-line "I received my gift" form (thank-you text 2 to 300 chars), then their confirmation.
+- **The big reveal** card (`.reveal`) once every receiver has confirmed: "Santa gave a gift to receiver" rows, your own rows tagged "You gave" / "You received".
+- Chat after the reveal: names shown, the Anonymous checkbox reads "off after the reveal". Tasks are hidden once revealed.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -135,3 +140,4 @@ Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue
 - 0.9.0 — Phase 7: mark as purchased with proof upload (image validated server-side, giver and private-group organizer only, late flag after day 5).
 - 1.0.0 — Phase 8: in-app notifications + bell, draw and day-4 reminder emails, 10-second wishlist peek with anonymous alert (wishlist no longer returned with the receiver).
 - 1.1.0 — Phase 9: anonymous chat, email mini-tasks with one-time links, clues from the Santa's own details, missed-task dares via cron. Also: requests are limited to the DB pool size and time out after 12 s (503) because the Supabase pooler stalls when more queries queue than connections exist.
+- 1.2.0 — Phase 10: delivery confirmation with thank-you (posted to the Santa in chat), group progress meter, exactly-once reveal when the last receiver confirms, reveal card, normal chat afterwards, reveal emails.
