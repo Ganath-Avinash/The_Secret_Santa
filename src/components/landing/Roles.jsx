@@ -3,7 +3,7 @@ import Icon from '../Icon.jsx';
 import Reveal from '../Reveal.jsx';
 
 const roles = [
-  { tag: 'O', title: 'Organizer', desc: 'Run a private group without joining the exchange.', pts: ['Set the gift budget', 'Add names and emails', 'Set pairing restrictions'], sees: ['eye', 'You can see the pairings'] },
+  { tag: 'O', title: 'Organizer', desc: 'Run a private group without joining the exchange.', pts: ['Set the gift budget', 'Add names and emails', 'Track purchases and thank-yous'], sees: ['eyeoff', 'Pairings stay hidden until the reveal'] },
   { tag: 'O + P', title: 'Organizer + Participant', desc: 'Run the group and take part in it.', pts: ['Everything an organizer does', 'You are included in the draw', 'Your own match stays secret'], sees: ['eyeoff', 'Pairings stay hidden from you'] },
   { tag: 'P', title: 'Participant', desc: 'Join a friend\'s circle or a public pool.', pts: ['Join with an emailed invite link', 'Or enter a random budget-tier pool', 'Pools hold 10 to 20 people'], sees: ['eyeoff', 'You only see your own match'] },
 ];

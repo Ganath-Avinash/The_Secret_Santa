@@ -10,9 +10,8 @@ export const placeholderRoutes = [
 
 export const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'How it works', to: '/#how' },
+  { label: 'How it works', to: '/how-it-works' },
   { label: 'Roles', to: '/#roles' },
   { label: 'Features', to: '/#features' },
-  { label: 'Seasons', to: '/#seasons' },
   { label: 'FAQ', to: '/#faq' },
 ];

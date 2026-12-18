@@ -1,0 +1,65 @@
+/* Motion layer. Curves from the animate skill; every moving thing has a reduced-motion rest state. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Hero: enters once on load (explanation tier, so it may run longer than UI motion). */
+.hero-copy > * { animation: m-rise .9s var(--ease-out) both; }
+.hero-copy > :nth-child(1) { animation-delay: .05s; }
+.hero-copy > :nth-child(2) { animation-delay: .13s; }
+.hero-copy > :nth-child(3) { animation-delay: .21s; }
+.hero-copy > :nth-child(4) { animation-delay: .29s; }
+.hero-img { animation: m-settle 1.6s var(--ease-out) both; }
+.hero h1 .script {
+  background: linear-gradient(100deg, var(--brand) 0 42%, var(--kraft-deep) 50%, var(--brand) 58% 100%);
+  background-size: 260% 100%; background-position: 0 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: m-sheen 2.6s var(--ease-in-out) .7s both;
+}
+@keyframes m-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes m-settle { from { opacity: 0; transform: scale(1.04); } }
+@keyframes m-sheen { from { background-position: 100% 0; } }
+
+/* Scroll reveal: one gentle rise per block, never a slide from the side. */
+.reveal { transform: translateY(12px); transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); }
+
+/* Header gains a hairline shadow once the page has moved (state indication). */
+.header { transition: box-shadow .25s ease, background-color .25s ease; }
+.header.scrolled { box-shadow: 0 6px 24px rgb(43 47 36 / .08); }
+
+/* Nav underline draws from the left. */
+.nav a { position: relative; border-bottom: 0 !important; }
+.nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s var(--ease-out); }
+.nav a.active::after { transform: scaleX(1); }
+
+/* Press feedback everywhere; hover only on devices that really hover. */
+.btn { transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .16s var(--ease-out), box-shadow .2s ease; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.chip { transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .16s var(--ease-out); }
+.chip:active:not(:disabled) { transform: scale(.96); }
+.card:hover { transform: none; box-shadow: var(--sh-1); }
+.split .reveal:has(> img) { overflow: hidden; border-radius: var(--r-lg); box-shadow: var(--sh-2); }
+.split .reveal > img { box-shadow: none; transition: transform .9s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover::after { transform: scaleX(1); }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 24px rgb(43 47 36 / .18); }
+  .card.step:hover, .card.feat:hover, .gcard:hover, .role:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
+  .split .reveal:hover > img { transform: scale(1.03); }
+}
+
+/* The big reveal: the one celebration moment in the app. Rows arrive one after another. */
+.reveal-list li { animation: m-rise .55s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + .1s); }
+.ship-box { animation: m-rise .5s var(--ease-out) both; }
+
+/* Page content settles in on route change (fast: this is navigation, not decoration). */
+.page-enter { animation: m-fade .22s var(--ease-out) both; }
+@keyframes m-fade { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy > *, .hero-img, .reveal-list li, .ship-box, .page-enter { animation: m-fade-only .3s ease both; }
+  .hero h1 .script { animation: none; background: none; color: var(--brand); }
+  .split .reveal > img, .btn, .chip { transition: background-color .2s, color .2s, border-color .2s; }
+  .btn:active:not(:disabled), .chip:active:not(:disabled) { transform: none; }
+}
+@keyframes m-fade-only { from { opacity: 0; } }

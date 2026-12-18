@@ -1,3 +1,4 @@
+import { ROLE_INFO } from '../lib/roles.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
@@ -65,10 +66,11 @@ export default function Groups() {
   return (
     <section className="onb">
       <div className="onb-in">
-        <span className="pill">Step 3 of 3 · Groups</span>
+        <span className="pill">Groups</span>
         <h1>Your groups</h1>
         <p className="onb-sub">{org && part ? 'Create a private group, or join one.' : org ? 'Create private groups and invite people by email.' : 'Join a private group with an invite link, or a public group in your budget.'}</p>
 
+        <p className="profile-line">You are signed in as <strong>{ROLE_INFO[user.role]?.title}</strong>. <Link className="linkish" to="/options">Change role</Link> · <Link className="linkish" to="/details">Edit address</Link> · <Link className="linkish" to="/how-it-works">How it works</Link></p>
         {err.code === 'profile_incomplete' && <p className="auth-err" role="alert">{groupMsg({ code: 'profile_incomplete' })} <Link to="/details"><u>Add it now</u></Link></p>}
 
         {org && (

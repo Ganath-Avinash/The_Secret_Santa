@@ -10,6 +10,7 @@ import GroupDetail from './pages/GroupDetail.jsx';
 import Join from './pages/Join.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 import Notifications from './pages/Notifications.jsx';
+import HowItWorksPage from './pages/HowItWorks.jsx';
 import Task from './pages/Task.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="auth" element={<Auth />} />
       <Route element={<Layout />}>
         <Route index element={<Landing />} />
+        <Route path="how-it-works" element={<HowItWorksPage />} />
         <Route path="options" element={<RequireAuth><Options /></RequireAuth>} />
         <Route path="details" element={<RequireAuth><Details /></RequireAuth>} />
         <Route path="group" element={<RequireAuth needRole><Groups /></RequireAuth>} />

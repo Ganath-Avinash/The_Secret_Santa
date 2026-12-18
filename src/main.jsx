@@ -7,6 +7,7 @@ import '@fontsource-variable/inter';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/motion.css';
 import { AuthProvider } from "./context/AuthContext.jsx";
 import App from './App.jsx';
 
