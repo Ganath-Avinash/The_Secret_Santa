@@ -1,5 +1,5 @@
 import { notify } from './notify.js';
-import { confirmDelivery } from './reveal.js';
+import { revealIfComplete } from './reveal.js';
 
 // Quiet dropout repair for a running group. If Xavier (Santa of B) drops out and A was Xavier's Santa, then A now gives to B.
 // Threads, tasks, proof and the thank-you that belonged to the broken links are cleared so nobody sees stale data.
@@ -36,9 +36,8 @@ export async function repairDropout(sql, { groupId, userId }) {
   await notify(sql, { userId: out.b, groupId, kind: 'repaired', title: 'Your Secret Santa changed',
     body: 'Your earlier Santa had to leave, so a new Santa will look after you. Nothing for you to do.' }).catch(() => {});
   // If everyone left over had already said thank you, the reveal may now be due.
-  const [{ left }] = await sql`select count(*)::int as left from assignments a where group_id = ${groupId}
-    and not exists (select 1 from deliveries d where d.group_id = a.group_id and d.receiver_id = a.receiver_id)`;
-  return { ok: true, pendingThanks: left };
+  const revealed = await revealIfComplete(sql, groupId);
+  return { ok: true, revealed };
 }
 
 export async function notifyAll(sql, groupId, title, body) {

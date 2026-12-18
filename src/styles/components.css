@@ -369,3 +369,7 @@
 .meter span { display: block; height: 100%; background: var(--brand); transition: width .4s ease; }
 @media (prefers-reduced-motion: reduce) { .meter span { transition: none; } }
 .reveal li.mine { background: var(--sage); border-radius: var(--r-md); }
+
+/* Delivery address for the Santa */
+.ship-box { display: grid; gap: .15rem; font-style: normal; padding: .9rem 1rem; border-radius: var(--r-md); background: var(--cream); border: 1px dashed var(--line); }
+.ship-box small { color: var(--ink-soft); margin-top: .3rem; }
