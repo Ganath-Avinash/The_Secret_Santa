@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
+import Icon from './Icon.jsx';
 
 const cols = [
-  { h: 'Product', items: [['How it works', '/#how'], ['Roles', '/#roles'], ['Features', '/#features'], ['Seasons', '/#seasons']] },
+  { h: 'Product', items: [['How it works', '/#how'], ['Roles', '/#roles'], ['Features', '/#features'], ['Colours', '/#colours']] },
   { h: 'Get started', items: [['Sign up', '/auth?mode=signup'], ['Sign in', '/auth?mode=signin'], ['Choose a role', '/options'], ['Join a group', '/group']] },
-  { h: 'More', items: [['How it works', '/how-it-works'], ['FAQ', '/#faq'], ['Privacy', '/how-it-works#privacy'], ['Wishlists', '/wishlist']] },
+  { h: 'More', items: [['Full guide', '/how-it-works'], ['FAQ', '/#faq'], ['Privacy', '/how-it-works#privacy'], ['Wishlists', '/wishlist']] },
 ];
 
 export default function Footer() {
@@ -15,6 +16,10 @@ export default function Footer() {
           <div>
             <Logo />
             <p>Private gift draws for friends, families and teams, with quiet dropout repair when plans change.</p>
+            <ul className="foot-promise" aria-label="Our promises">
+              <li><Icon name="gift" /> Free to organise</li>
+              <li><Icon name="shield" /> Private by design</li>
+            </ul>
           </div>
           {cols.map((c) => (
             <nav key={c.h} aria-label={c.h}>

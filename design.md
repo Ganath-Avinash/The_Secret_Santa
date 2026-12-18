@@ -153,4 +153,6 @@ Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue
 - 1.1.0 — Phase 9: anonymous chat, email mini-tasks with one-time links, clues from the Santa's own details, missed-task dares via cron. Also: requests are limited to the DB pool size and time out after 12 s (503) because the Supabase pooler stalls when more queries queue than connections exist.
 - 1.2.0 — Phase 10: delivery confirmation with thank-you (posted to the Santa in chat), group progress meter, exactly-once reveal when the last receiver confirms, reveal card, normal chat afterwards, reveal emails.
 - 1.3.0 — Phase 11: quiet dropout repair mid-game, emergency cancellation, organizer tools card, write rate limit, security headers, README runbook and privacy notes.
+- 1.4.2 — Top bar removed (promises moved to footer), envelope letter now slides out from behind the pocket in sequence, colour customiser (palette plus high contrast) replaces seasons, animated FAQ, hero clipping fixed with sheen on hover.
+- 1.4.1 — Organizer-only accounts can see all pairings while the group runs (O + P and players cannot).
 - 1.4.0 — Design pass: landing copy matches what the app does, How it works guide page, motion layer, header My groups link, grouped group page, invisible match card fixed (class clash), accessibility fixes.

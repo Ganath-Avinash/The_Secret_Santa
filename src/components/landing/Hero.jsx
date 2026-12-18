@@ -22,7 +22,6 @@ export default function Hero() {
           fetchPriority="high"
         />
         <div className="hero-copy">
-          <span className="eyebrow">Private gift draws</span>
           <h1 id="hero-title">Make every gift exchange <span className="script">quietly magical</span></h1>
           <p className="lede">Create a Secret Santa in minutes. Invite your circle, set a budget, and let us draw the names. If someone drops out, we repair the draw quietly, so nobody's surprise is spoiled.</p>
           <div className="hero-cta">

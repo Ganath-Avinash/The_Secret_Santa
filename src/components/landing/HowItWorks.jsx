@@ -14,7 +14,7 @@ export default function HowItWorks() {
     <section id="how" className="section" aria-labelledby="how-title">
       <div className="container">
         <Reveal className="section-head">
-          <span className="eyebrow">Simple by design</span>
+          <span className="eyebrow">Private gift draws, made simple</span>
           <h2 id="how-title">How it works</h2>
           <p>Four calm steps from invite to reveal. <Link className="linkish" to="/how-it-works">Read the full guide</Link></p>
         </Reveal>

@@ -36,6 +36,9 @@
   --brand: #2f6b5e; --brand-ink: #23524a; --sage: #d6ece6; --accent: #e8a33d;
   --hero-wash: #fbf4e4; --confetti-1: #e8a33d; --confetti-2: #4fb3a0; --confetti-3: #fbe3b0;
 }
+/* Higher contrast, applied on top of any palette (the customiser on the landing page). */
+[data-contrast='high'] { --ink: #11130d; --ink-soft: #2e3225; --line: #9c9174; }
+
 [data-theme='autumn'] {
   --brand: #6b4a2c; --brand-ink: #533820; --sage: #f0e1cc; --accent: #b5532a;
   --hero-wash: #f8ecd9; --confetti-1: #b5532a; --confetti-2: #d9922e; --confetti-3: #f1d3a4;

@@ -3,7 +3,7 @@ import Icon from '../components/Icon.jsx';
 import Reveal from '../components/Reveal.jsx';
 
 const ROLES = [
-  { tag: 'O', name: 'Organizer', who: 'You run the group but do not swap gifts.', can: ['Create private groups and set one budget', 'Invite people by link or email', 'Draw names once everyone’s wishlist is ready', 'See who has bought and who has said thank you', 'Remove someone mid-game, or cancel the group'], cannot: 'See who gives to whom before the reveal' },
+  { tag: 'O', name: 'Organizer', who: 'You run the group but do not swap gifts.', can: ['Create private groups and set one budget', 'Invite people by link or email', 'Draw names once everyone’s wishlist is ready', 'See every pairing, plus who has bought and who has said thank you', 'Remove someone mid-game, or cancel the group'], cannot: 'Receive a gift, or be matched with anyone' },
   { tag: 'O + P', name: 'Organizer + Participant', who: 'You run the group and play in it.', can: ['Everything an organizer can do', 'Get your own Secret Santa match', 'Keep a wishlist, chat, buy and say thanks'], cannot: 'See any pairing but your own, so your surprise stays safe' },
   { tag: 'P', name: 'Participant', who: 'You play in a friend’s circle or a public pool.', can: ['Join with an invite link', 'Or join a public pool by budget', 'Keep a wishlist, chat, buy and say thanks'], cannot: 'Create groups (switch role any time from your profile)' },
 ];
@@ -46,7 +46,7 @@ const GAME = [
 ];
 
 const SAFETY = [
-  ['Who sees what', 'Your address goes only to your own Santa, only while gifts are being sent. Pairings stay hidden from everyone, organizers included, until the reveal.'],
+  ['Who sees what', 'Your address goes only to your own Santa, only while gifts are being sent. Pairings stay hidden from players until the reveal. Only an organizer who is not playing can see them, since they have no match of their own to spoil.'],
   ['Sign-in', 'One-time codes that expire in 10 minutes, five tries each. Your session lives in a secure, HttpOnly cookie for 14 days.'],
   ['Connections', 'Everything runs over HTTPS with strict security headers. Writes from other websites are refused, and every request is checked against your account.'],
   ['Your data', 'We keep your name, email, role, address, wishlists, chats, task answers and receipt photos. A cancelled group stops at once: no more chats, tasks or reminders.'],

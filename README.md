@@ -3,7 +3,7 @@
 Private gift draws with quiet dropout repair.
 
 ## What it does
-- **Three roles.** Organizer (runs groups, never sees pairings), Organizer + Participant (runs and plays), Participant (plays in a friend's group or a public pool).
+- **Three roles.** Organizer (runs groups and sees every pairing, since they do not play), Organizer + Participant (runs and plays), Participant (plays in a friend's group or a public pool).
 - **Groups.** Private groups by invite link or email (3 to 30 people, one budget), or public pools at ₹100, ₹250, ₹500, ₹1,000 and ₹2,000 that draw at 20 people, or after 48 hours with 10 or more.
 - **Wishlists.** 3 to 10 items per group, each priced within the budget.
 - **The draw.** One shuffled ring on the server: nobody draws themselves, and each Santa sees only their receiver, their wishlist (10-second peeks) and their delivery address.
