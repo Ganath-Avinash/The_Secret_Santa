@@ -29,3 +29,6 @@ Previously fixed in Phases 9 to 11 and re-verified: database stall protection (r
 - The CSP allows inline scripts because the page sets the saved theme before first paint. Moving that into a hashed script would allow a stricter policy.
 - Proof images live in the database. Moving them to object storage would cut database size; access control would stay the same.
 - A Santa can see a peeked wishlist for 10 seconds by design; the timer is enforced in the page, and the receiver is alerted either way.
+
+## Update: organizer-only pairing view
+Requested after the audit. An organizer who is **not** a player can now read the pairings while the group runs (`GET /api/reveal`), because they hold no match of their own to spoil. An organizer who also plays (O + P) and every player still get 404 until the reveal. The check is in the SQL itself (`not exists … is_participant`), so it cannot be bypassed from the UI. Tested: organizer-only 200, player 404, organizer + participant 404.

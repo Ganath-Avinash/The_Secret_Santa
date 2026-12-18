@@ -121,7 +121,7 @@ export default function GroupDetail() {
           );
         })()}
 
-        {g.status === 'revealed' && <RevealCard groupId={id} />}
+        {(g.status === 'revealed' || (g.status === 'running' && me.isOrganizer && !me.isParticipant)) && <RevealCard groupId={id} />}
 
         {(g.status === 'running' || g.status === 'revealed') && data.sides.santa && <h2 className="zone-h"><Icon name="gift" /> You are giving</h2>}
         {drawn && target && (
