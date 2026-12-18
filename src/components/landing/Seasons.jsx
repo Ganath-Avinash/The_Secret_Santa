@@ -36,8 +36,10 @@ export default function Seasons() {
               </div>
               <div className="contrast" role="group" aria-label="Choose contrast">
                 <span>Contrast</span>
-                <button type="button" className={'chip' + (contrast === 'standard' ? ' is-on' : '')} aria-pressed={contrast === 'standard'} onClick={() => setContrast('standard')}>Standard</button>
-                <button type="button" className={'chip' + (contrast === 'high' ? ' is-on' : '')} aria-pressed={contrast === 'high'} onClick={() => setContrast('high')}>High contrast</button>
+                <div className="contrast-opts">
+                  <button type="button" className={'chip' + (contrast === 'standard' ? ' is-on' : '')} aria-pressed={contrast === 'standard'} onClick={() => setContrast('standard')}>Standard</button>
+                  <button type="button" className={'chip' + (contrast === 'high' ? ' is-on' : '')} aria-pressed={contrast === 'high'} onClick={() => setContrast('high')}>High contrast</button>
+                </div>
               </div>
             </div>
             <div className="pal-preview" aria-hidden="true">
