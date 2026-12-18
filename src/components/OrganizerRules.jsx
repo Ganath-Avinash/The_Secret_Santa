@@ -39,7 +39,7 @@ export default function OrganizerRules({ group, members, exclusions, onChange })
           {exclusions.length === 0 && <p className="onb-sub">No rules yet. Useful for couples or housemates.</p>}
           <ul className="mlist">
             {exclusions.map((x) => (
-              <li key={x.a + x.b}><div className="m-who"><strong>{label(x.a)} and {label(x.b)}</strong></div>
+              <li key={x.a + x.b}><div className="m-who wrap"><strong>{label(x.a)} and {label(x.b)}</strong></div>
                 <button type="button" className="linkish" disabled={busy} onClick={() => drop(x.a, x.b)}>Remove</button></li>
             ))}
           </ul>
