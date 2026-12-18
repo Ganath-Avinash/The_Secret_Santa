@@ -68,6 +68,8 @@ export default function GroupDetail() {
           </div>
         </div>
 
+        {open && me.isParticipant && <div><Link className="btn btn-ghost" to={`/wishlist?group=${id}`}>Edit my wishlist</Link></div>}
+
         {open && (
           <p className={'status-note' + (enough ? ' is-ok' : '')} role="status">
             {enough ? `You have enough people (${g.minSize} needed) for the draw. The draw arrives in the next update.` : `Waiting for members: at least ${g.minSize} participants are needed before the draw.`}
