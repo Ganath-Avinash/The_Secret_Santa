@@ -27,6 +27,14 @@ export default function GroupDetail() {
   const drawn = data && data.group.status !== 'open' && data.group.status !== 'cancelled' && data.me.isParticipant;
   useEffect(() => { if (drawn) api(`/receiver?groupId=${id}`).then(setTarget).catch(() => setTarget(null)); }, [drawn, id]);
 
+  // All hooks must stay above the early returns below (React error #310 otherwise).
+  useEffect(() => {
+    if (!peek) return undefined;
+    if (peek.left <= 0) { setPeek(null); return undefined; }
+    const t = setTimeout(() => setPeek((p) => (p ? { ...p, left: p.left - 1 } : p)), 1000);
+    return () => clearTimeout(t);
+  }, [peek]);
+
   if (missing) return <section className="onb"><div className="onb-in onb-narrow"><h1>Group not found</h1><p className="onb-sub">It may have been cancelled, or you aren’t a member.</p><Link className="btn btn-primary" to="/group">Back to my groups</Link></div></section>;
   if (!data) return <p className="auth-loading" role="status">Loading…</p>;
 
@@ -53,12 +61,6 @@ export default function GroupDetail() {
     try { await api(`/group-members?groupId=${id}&memberId=${m.id}`, { method: 'DELETE' }); if (self) navigate('/group'); else await load(); }
     catch (x) { setNote({ ok: false, text: groupMsg(x) }); }
   }
-  useEffect(() => {
-    if (!peek) return undefined;
-    if (peek.left <= 0) { setPeek(null); return undefined; }
-    const t = setTimeout(() => setPeek((p) => (p ? { ...p, left: p.left - 1 } : p)), 1000);
-    return () => clearTimeout(t);
-  }, [peek]);
   async function doPeek() {
     setBusy('peek'); setNote(null);
     try { const d = await api('/peek', { method: 'POST', body: { groupId: id } }); setPeek({ items: d.items, left: d.seconds }); }
