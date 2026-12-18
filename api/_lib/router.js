@@ -24,7 +24,10 @@ export const routes = {
 };
 
 export async function handleApi(req, res) {
-  const path = new URL(req.url, 'http://x').pathname.replace(/^\/api\/?/, '').replace(/\/$/, '');
+  const u = new URL(req.url, 'http://x');
+  let path = u.pathname.replace(/^\/api\/?/, '').replace(/\/$/, '');
+  // If the platform hands us the rewritten URL (/api/index), the real path is in the `route` query parameter.
+  if (path === '' || path === 'index') path = String(u.searchParams.get('route') || '').replace(/^\/|\/$/g, '');
   const fn = Object.hasOwn(routes, path) ? routes[path] : null;
   if (!fn) { res.statusCode = 404; res.setHeader('Content-Type', 'application/json'); return res.end('{"error":"not_found"}'); }
   return fn(req, res);
