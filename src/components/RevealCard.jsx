@@ -7,12 +7,12 @@ export default function RevealCard({ groupId }) {
   useEffect(() => { api(`/reveal?groupId=${groupId}`).then((d) => setPairs(d.pairs)).catch(() => setPairs([])); }, [groupId]);
   if (!pairs) return null;
   return (
-    <div className="card panel reveal">
+    <div className="card panel spotlight">
       <h2>The big reveal</h2>
       <p className="onb-sub">Everyone said thank you. Here is who was whose Secret Santa.</p>
-      <ul className="mlist">
+      <ul className="mlist reveal-list">
         {pairs.map((p, i) => (
-          <li key={i} className={p.mineAsSanta || p.mineAsReceiver ? 'mine' : ''}>
+          <li key={i} style={{ '--i': i }} className={p.mineAsSanta || p.mineAsReceiver ? 'mine' : ''}>
             <div className="m-who wrap"><strong>{p.santa}</strong><span>gave a gift to {p.receiver}</span></div>
             {p.mineAsSanta && <span className="gtag">You gave</span>}
             {p.mineAsReceiver && <span className="gtag">You received</span>}

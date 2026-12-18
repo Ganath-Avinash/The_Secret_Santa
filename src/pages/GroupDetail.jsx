@@ -122,14 +122,10 @@ export default function GroupDetail() {
         })()}
 
         {g.status === 'revealed' && <RevealCard groupId={id} />}
-        {(g.status === 'running' || g.status === 'revealed') && data.sides.santa && <>{g.status === 'running' && <TaskPanel groupId={id} side="santa" />}<ChatCard groupId={id} side="santa" /></>}
-        {(g.status === 'running' || g.status === 'revealed') && data.sides.receiver && <>{g.status === 'running' && <TaskPanel groupId={id} side="receiver" />}<ChatCard groupId={id} side="receiver" /></>}
-        {(g.status === 'running' || g.status === 'revealed') && (data.sides.receiver || me.isOrganizer) && <DeliveryCard groupId={id} isReceiver={data.sides.receiver} isOrganizer={me.isOrganizer} onRevealed={load} />}
-        {g.status === 'running' && me.isParticipant && target && <PurchaseCard groupId={id} budget={g.budget} onChange={load} />}
-        {g.status === 'running' && <p className="onb-sub">{data.purchases.count} of {g.participants} gifts bought so far.</p>}
 
+        {(g.status === 'running' || g.status === 'revealed') && data.sides.santa && <h2 className="zone-h"><Icon name="gift" /> You are giving</h2>}
         {drawn && target && (
-          <div className="card panel reveal">
+          <div className="card panel spotlight">
             <span className="pill">You are the Secret Santa for</span>
             <h2 className="reveal-name">{target.receiver.name}</h2>
             {target.receiver.ship && (
@@ -162,6 +158,16 @@ export default function GroupDetail() {
             )}
           </div>
         )}
+
+        {g.status === 'running' && me.isParticipant && target && <PurchaseCard groupId={id} budget={g.budget} onChange={load} />}
+        {(g.status === 'running' || g.status === 'revealed') && data.sides.santa && <>{g.status === 'running' && <TaskPanel groupId={id} side="santa" />}<ChatCard groupId={id} side="santa" /></>}
+
+        {(g.status === 'running' || g.status === 'revealed') && data.sides.receiver && <h2 className="zone-h"><Icon name="heart" /> You are receiving</h2>}
+        {(g.status === 'running' || g.status === 'revealed') && data.sides.receiver && <>{g.status === 'running' && <TaskPanel groupId={id} side="receiver" />}<ChatCard groupId={id} side="receiver" /></>}
+
+        {(g.status === 'running' || g.status === 'revealed') && (data.sides.receiver || me.isOrganizer) && <h2 className="zone-h"><Icon name="users" /> The whole group</h2>}
+        {g.status === 'running' && <p className="onb-sub">{data.purchases.count} of {g.participants} gifts bought so far.</p>}
+        {(g.status === 'running' || g.status === 'revealed') && (data.sides.receiver || me.isOrganizer) && <DeliveryCard groupId={id} isReceiver={data.sides.receiver} isOrganizer={me.isOrganizer} onRevealed={load} />}
 
         {open && me.isParticipant && g.kind === 'public' && !data.readiness.meComplete && <p className="auth-err" role="status">Add at least 3 wishlist items before the draw. People without a complete wishlist are left out of it.</p>}
         {open && me.isParticipant && <div><Link className="btn btn-ghost" to={`/wishlist?group=${id}`}>Edit my wishlist</Link></div>}

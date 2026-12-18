@@ -1,12 +1,13 @@
 import Reveal from '../Reveal.jsx';
 
 const items = [
+  ['When does everyone find out who their Santa was?', 'When every receiver has confirmed their gift and said thank you. Then the whole group is revealed at once, and the chat switches to real names.'],
   ['Is it free?', 'Organising a draw is free while we are getting started. We will always say clearly if that changes.'],
-  ['Can the organizer see who drew whom?', 'Only if they are not playing. An organizer who is not in the pool sees the pairings. An organizer who is also a participant does not, so their own surprise stays intact.'],
-  ['What happens if someone drops out?', 'Use emergency cancellation. The draw is repaired quietly and only the affected givers get a gentle message. No one learns who had drawn whom.'],
-  ['What if I do not have a group?', 'Join a random pool. Pools are matched by budget tier and hold 10 to 20 people.'],
-  ['Do I need to share my address up front?', 'No. Sign-up only needs your name, email and a password. Your delivery address is collected later, in the details step.'],
-  ['How is my email verified?', 'We send a one-time code (OTP) to confirm your email, and again when you create or join a group.'],
+  ['Can the organizer see who drew whom?', 'No. Nobody sees the pairings until the group is revealed, organizers included. Organizers can see who has bought a gift and who has said thank you, so they can nudge people along.'],
+  ['What happens if someone drops out?', 'The organizer removes them, or they leave from the group page. Their Santa simply gets their receiver instead, and only those two people get a gentle note. If the whole thing has to stop, the organizer can cancel the group.'],
+  ['What if I do not have a group?', 'Join a public pool by budget, from ₹100 to ₹2,000. A pool is drawn when it reaches 20 people, or after two days if it has at least 10.'],
+  ['Do I need to share my address up front?', 'Sign-up only needs your name and email. Before you join a group you add a delivery address. Only your own Santa sees it, and only while gifts are being sent.'],
+  ['How is my email verified?', 'We email you a 6-digit code each time you sign in. There are no passwords to remember or leak.'],
 ];
 
 export default function Faq() {

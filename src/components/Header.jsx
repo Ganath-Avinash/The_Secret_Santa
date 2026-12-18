@@ -10,6 +10,12 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   const { user, signOut } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on(); window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
 
   useEffect(() => { setOpen(false); }, [loc.pathname, loc.hash]);
   useEffect(() => {
@@ -31,7 +37,7 @@ export default function Header() {
       <div className="announce" role="note">
         <span>Free to organise</span><span>Private by design</span>
       </div>
-      <header className="header">
+      <header className={`header${scrolled ? ' scrolled' : ''}`}>
         <div className="container header-in">
           <Logo />
           <nav className="nav" aria-label="Primary">
@@ -44,6 +50,7 @@ export default function Header() {
           <div className="header-actions">
             {user ? (
               <>
+                <Link to="/group" className="btn btn-primary btn-sm">My groups</Link>
                 <Bell />
                 <span className="signin"><Icon name="user" /> {user.name.split(' ')[0]}</span>
                 <button type="button" className="signout" onClick={signOut}>Sign out</button>
@@ -65,7 +72,7 @@ export default function Header() {
               {navLinks.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}
               {user ? <button type="button" className="signout" onClick={signOut}>Sign out</button> : <Link to="/auth?mode=signin">Sign in</Link>}
             </nav>
-            <Link to="/auth?mode=signup" className="btn btn-primary">Start a draw</Link>
+            {user ? <Link to="/group" className="btn btn-primary">My groups</Link> : <Link to="/auth?mode=signup" className="btn btn-primary">Start a draw</Link>}
           </div>
         )}
       </header>

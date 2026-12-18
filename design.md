@@ -130,6 +130,12 @@ Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue
 - Members list in a running group: Remove (organizer) / Leave (self). The ring is repaired quietly: the leaver's Santa now gives to the leaver's receiver; both get a neutral notification; stale chat, tasks and proof for the broken links are cleared. Fewer than 2 players left cancels the group.
 - Writes are limited per client (90 a minute, 429), and the site sends nosniff, frame-deny, referrer and permissions headers.
 
+## 10l. Design and motion pass
+- **Motion** lives in `src/styles/motion.css` with two curves (`--ease-out`, `--ease-in-out`). The hero enters once on load (staggered 80 ms) with a one-time sheen on the script line. Scroll reveals are a single 12 px rise on section heads and split bands only, never on every card. Hover motion is gated to real pointers: primary buttons lift 1px, cards 2px, band photos zoom 1.03 inside their frame, and nav underlines draw from the left. Buttons and chips press to 0.97. Route changes fade in for 220 ms. The final reveal list arrives row by row (70 ms stagger). Reduced motion keeps opacity fades only and never hides content.
+- **How it works page** (`/how-it-works`): hero with table of contents, roles (can and cannot), the 7-day timeline (its line draws with scroll where `animation-timeline` is supported), step-by-step for organizers and players, the game mechanics, edge cases and `#privacy`.
+- **Group page** is grouped into "You are giving", "You are receiving" and "The whole group" zones so each role sees its own job first.
+- **Never** name a card class `reveal`: that is the scroll-reveal hook (opacity 0 until in view). The match, clue and final reveal cards use `.spotlight`.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -147,3 +153,4 @@ Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue
 - 1.1.0 — Phase 9: anonymous chat, email mini-tasks with one-time links, clues from the Santa's own details, missed-task dares via cron. Also: requests are limited to the DB pool size and time out after 12 s (503) because the Supabase pooler stalls when more queries queue than connections exist.
 - 1.2.0 — Phase 10: delivery confirmation with thank-you (posted to the Santa in chat), group progress meter, exactly-once reveal when the last receiver confirms, reveal card, normal chat afterwards, reveal emails.
 - 1.3.0 — Phase 11: quiet dropout repair mid-game, emergency cancellation, organizer tools card, write rate limit, security headers, README runbook and privacy notes.
+- 1.4.0 — Design pass: landing copy matches what the app does, How it works guide page, motion layer, header My groups link, grouped group page, invisible match card fixed (class clash), accessibility fixes.

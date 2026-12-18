@@ -21,7 +21,7 @@ export default function Layout() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <Header />
-      <main id="main"><Outlet /></main>
+      <main id="main"><div key={pathname} className="page-enter"><Outlet /></div></main>
       <Footer />
     </>
   );

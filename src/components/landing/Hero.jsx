@@ -3,7 +3,7 @@ import Icon from '../Icon.jsx';
 
 const trust = [
   ['shield', 'Private by design', 'Only your circle sees it'],
-  ['shuffle', 'Fair random draw', 'Handled by our backend'],
+  ['shuffle', 'Fair random draw', 'Drawn on our servers'],
   ['repair', 'Quiet dropout repair', 'Re-draw without spoilers'],
   ['wallet', 'Budget matched', 'Set the amount, we respect it'],
 ];
