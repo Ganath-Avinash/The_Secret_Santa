@@ -1,0 +1,36 @@
+import { db } from './_lib/db.js';
+import { allow, handler, json } from './_lib/http.js';
+import { currentUser } from './_lib/session.js';
+import { hasErrors, isComplete, validateWishlist } from '../src/lib/wishlist.js';
+
+const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
+
+// Your own wishlist for one group. (A Santa reading their receiver's list arrives with the draw in Phase 5.)
+export default handler(async (req, res) => {
+  if (!allow(req, res, ['GET', 'PUT'])) return;
+  const user = await currentUser(req);
+  if (!user) return json(res, 401, { error: 'unauthenticated' });
+  const groupId = req.method === 'GET' ? req.query?.groupId : req.body?.groupId;
+  if (!isUuid(groupId)) return json(res, 400, { error: 'invalid_id' });
+  const sql = db();
+
+  const [g] = await sql`select g.id, g.name, g.budget, g.status from groups g
+    join members m on m.group_id = g.id and m.user_id = ${user.id} and m.status = 'joined' and m.is_participant
+    where g.id = ${groupId}`;
+  if (!g) return json(res, 404, { error: 'not_found' });
+
+  if (req.method === 'PUT') {
+    if (!['open', 'drawn'].includes(g.status)) return json(res, 409, { error: 'group_closed' });
+    const v = validateWishlist(req.body?.items, g.budget);
+    if (hasErrors(v)) return json(res, 400, { error: 'invalid_wishlist', list: v.list, errors: v.errors });
+    await sql.begin(async (tx) => {
+      await tx`delete from wishlist_items where group_id = ${g.id} and user_id = ${user.id}`;
+      for (const [i, it] of v.items.entries()) {
+        await tx`insert into wishlist_items (group_id, user_id, title, url, price, note, position) values (${g.id}, ${user.id}, ${it.title}, ${it.url}, ${it.price}, ${it.note}, ${i})`;
+      }
+    });
+  }
+
+  const items = await sql`select id, title, url, price, note from wishlist_items where group_id = ${g.id} and user_id = ${user.id} order by position`;
+  json(res, 200, { group: { id: g.id, name: g.name, budget: g.budget, status: g.status }, items, complete: isComplete(items.length) });
+});

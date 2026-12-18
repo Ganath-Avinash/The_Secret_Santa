@@ -95,6 +95,10 @@ All inside `Layout`, behind `RequireAuth needRole` (no role → `/options`).
 - **`/join/:code`**: invite landing card (organizer name, budget, people so far, two reassurance bullets), Join button, clear errors with a link to fix (Details / Options).
 - Tokens only; chips, tags and meters follow the pill / sage / brand palette so all seasons work.
 
+## 10d. Wishlist (Phase 4)
+- **`/wishlist`** (no query): group picker using `.gcard` cards. **`/wishlist?group=ID`**: editor with a status note (sage; accent when complete), one `.card.panel` per item (name, ₹ price, optional link, optional note, Remove), "Add another item" ghost button (max 10), Save. Errors sit under each field (`.field-err`, red border via aria-invalid) and use the shared validator so client and server agree.
+- Group detail shows "Edit my wishlist" for participants while the group is open.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -103,3 +107,4 @@ All inside `Layout`, behind `RequireAuth needRole` (no role → `/options`).
 - 0.4.0 — Phase 2: role selection, delivery details, Sign out pill, profile API.
 - 0.4.2 — Removed the temporary developer login.
 - 0.5.0 — Phase 3: groups, email invites + invite link, public budget pools, member management.
+- 0.6.0 — Phase 4: per-group wishlist (3 to 10 items, price at or under the group budget, optional link and note).

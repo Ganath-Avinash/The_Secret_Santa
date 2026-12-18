@@ -320,3 +320,10 @@
 .btn.danger { color: #8a2d16; border-color: #e3b9ac; }
 .btn.danger:hover { background: #8a2d16; color: #fff; border-color: #8a2d16; }
 @media (max-width: 520px) { .mlist li { flex-wrap: wrap; } .copybar { flex-direction: column; } }
+
+/* Wishlist (Phase 4) */
+.wish-form { display: grid; gap: 1rem; }
+.wish-row { gap: .8rem; }
+.wish-head { display: flex; justify-content: space-between; align-items: center; }
+.field-err { color: #8a2d16; font-size: .82rem; }
+.field input[aria-invalid="true"] { border-color: #c4553a; }
