@@ -36,6 +36,7 @@ export default function GroupDetail() {
   const [busy, setBusy] = useState('');
   const [target, setTarget] = useState(null);
   const [peek, setPeek] = useState(null); // { items, left }
+  const [drawErr, setDrawErr] = useState('');
 
   const load = useCallback(() => api(`/group?id=${id}`).then(setData).catch(() => setMissing(true)), [id]);
   useEffect(() => { load(); }, [load]);
@@ -90,21 +91,17 @@ export default function GroupDetail() {
   }
   async function draw() {
     if (!window.confirm('Draw names now? Nobody can join or leave afterwards, and this can’t be undone.')) return;
-    setBusy('draw'); setNote(null);
+    setBusy('draw'); setNote(null); setDrawErr('');
     try { await api('/draw', { method: 'POST', body: { groupId: id } }); await load(); }
     catch (x) {
       const text = x.code === 'wishlists_incomplete' ? 'Waiting on wishlists from: ' + (x.data?.names || []).join(', ') : x.code === 'not_enough_members' ? 'Not enough members yet.' : groupMsg(x);
-      setNote({ ok: false, text });
+      setDrawErr(text);
     } finally { setBusy(''); }
   }
   async function rerun() {
     setBusy('rerun'); setNote(null);
     try { const d = await api('/rerun', { method: 'POST', body: { groupId: id } }); navigate(`/group/${d.group.id}`); }
     catch (x) { setNote({ ok: false, text: groupMsg(x) }); setBusy(''); }
-  }
-  async function cancel() {
-    if (!window.confirm('Cancel this group? This can’t be undone.')) return;
-    try { await api(`/group?id=${id}`, { method: 'DELETE' }); navigate('/group'); } catch (x) { setNote({ ok: false, text: groupMsg(x) }); }
   }
 
   const enough = g.participants >= g.minSize;
@@ -217,21 +214,12 @@ export default function GroupDetail() {
 
         {g.wishlistVisibility === 'everyone' && g.status !== 'cancelled' && (me.isParticipant || me.isOrganizer) && <AllWishlists groupId={id} />}
 
-        {me.isOrganizer && g.kind === 'private' && ['open', 'running'].includes(g.status) && <OrganizerRules group={g} members={members} exclusions={data.exclusions || []} onChange={load} />}
-
-        {me.isOrganizer && g.kind === 'private' && ['open', 'drawn', 'running'].includes(g.status) && (
-          <div className="card panel">
-            <h2>Organizer tools</h2>
-            <p className="onb-sub">{g.status === 'running' ? 'If someone drops out, remove them and the ring is repaired quietly. If the whole thing has to stop, you can cancel it for everyone.' : 'You can cancel this group for everyone.'}</p>
-            <div className="onb-actions"><button className="btn btn-ghost" disabled={busy === 'cancel'} onClick={cancelGroup}>{busy === 'cancel' ? 'Cancelling…' : 'Cancel group'}</button></div>
-          </div>
-        )}
-
         {me.isOrganizer && g.kind === 'private' && open && (
           <div className="card panel">
             <h2>Draw names</h2>
             <p className="onb-sub">{data.readiness.lacking === 0 && enough ? 'Everyone has a complete wishlist. You can draw now.' : !enough ? `Need at least ${g.minSize} participants first.` : `Waiting on wishlists from: ${data.readiness.names.join(', ')}`}</p>
             <div className="onb-actions"><button className="btn btn-primary" disabled={busy === 'draw' || !enough || data.readiness.lacking > 0} onClick={draw}>{busy === 'draw' ? 'Drawing…' : 'Draw names'} <Icon name="shuffle" /></button></div>
+            {drawErr && <p className="auth-err" role="alert">{drawErr}</p>}
           </div>
         )}
 
@@ -250,6 +238,16 @@ export default function GroupDetail() {
             </form>
           </div>
         )}
+        {me.isOrganizer && g.kind === 'private' && ['open', 'running'].includes(g.status) && <OrganizerRules group={g} members={members} exclusions={data.exclusions || []} onChange={load} />}
+
+        {me.isOrganizer && g.kind === 'private' && ['open', 'drawn', 'running'].includes(g.status) && (
+          <div className="card panel">
+            <h2>Organizer tools</h2>
+            <p className="onb-sub">{g.status === 'running' ? 'If someone drops out, remove them and the ring is repaired quietly. If the whole thing has to stop, you can cancel it for everyone.' : 'You can cancel this group for everyone.'}</p>
+            <div className="onb-actions"><button className="btn btn-ghost" disabled={busy === 'cancel'} onClick={cancelGroup}>{busy === 'cancel' ? 'Cancelling…' : 'Cancel group'}</button></div>
+          </div>
+        )}
+
         {note && <p className={note.ok ? 'ok-note' : 'auth-err'} role="status">{note.text}</p>}
 
         <div className="panel-plain">
@@ -258,7 +256,7 @@ export default function GroupDetail() {
             {members.map((m) => (
               <li key={m.id}>
                 <span className="avatar" aria-hidden="true">{(m.name || m.email || '?')[0].toUpperCase()}</span>
-                <div className="m-who"><strong>{m.name || m.email}{m.isMe ? ' (you)' : ''}</strong>
+                <div className="m-who wrap"><strong>{m.name || m.email}{m.isMe ? ' (you)' : ''}</strong>
                   <span>{m.email && m.name ? m.email : ''}</span></div>
                 <span className="m-tags">
                   {m.isOrganizer && <span className="gtag gtag-org">{m.isParticipant ? 'Organizer + player' : 'Organizer'}</span>}
@@ -274,7 +272,6 @@ export default function GroupDetail() {
           </ul>
         </div>
 
-        {me.isOrganizer && open && <div className="onb-actions" style={{ justifyContent: 'flex-start' }}><button className="btn btn-ghost danger" onClick={cancel}>Cancel group</button></div>}
       </div>
     </section>
   );

@@ -68,6 +68,7 @@ export async function sendWishlistReminders(sql) {
       and not exists (select 1 from notifications n where n.group_id = g.id and n.user_id = m.user_id and n.kind = 'remind_wishlist' and n.created_at > now() - interval '2 days')`;
   for (const r of rows) {
     await notify(sql, { userId: r.user_id, groupId: r.group_id, kind: 'remind_wishlist', email: true,
+      link: `${(process.env.APP_URL || '').replace(/\/$/, '')}/wishlist?group=${r.group_id}`,
       title: `Add your wishlist for ${r.name}`, body: 'The draw cannot happen until everyone has 3 to 10 wishlist items. It only takes a minute.' });
   }
   return rows.length;
