@@ -14,13 +14,14 @@ export default handler(async (req, res) => {
   if (!isUuid(groupId)) return json(res, 400, { error: 'invalid_id' });
   const sql = db();
 
-  const [g] = await sql`select g.id, g.name, g.budget, g.status from groups g
+  const [g] = await sql`select g.id, g.name, g.budget, g.status, (g.status = 'running' and m.joined_at > g.starts_at) as late from groups g
     join members m on m.group_id = g.id and m.user_id = ${user.id} and m.status = 'joined' and m.is_participant
     where g.id = ${groupId}`;
   if (!g) return json(res, 404, { error: 'not_found' });
 
   if (req.method === 'PUT') {
-    if (g.status !== 'open') return json(res, 409, { error: 'group_closed' });
+    // Open groups for everyone; a late joiner can also fill in their list after the draw.
+    if (g.status !== 'open' && !g.late) return json(res, 409, { error: 'group_closed' });
     const v = validateWishlist(req.body?.items, g.budget);
     if (hasErrors(v)) return json(res, 400, { error: 'invalid_wishlist', list: v.list, errors: v.errors });
     await sql.begin(async (tx) => {

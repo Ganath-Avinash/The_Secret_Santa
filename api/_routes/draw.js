@@ -5,7 +5,7 @@ import { drawGroup } from '../_lib/draw.js';
 import { notifyDrawn } from '../_lib/notify.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
-const STATUS = { not_found: 404, group_closed: 409, not_enough_members: 409, wishlists_incomplete: 409 };
+const STATUS = { not_found: 404, group_closed: 409, not_enough_members: 409, wishlists_incomplete: 409, no_valid_draw: 409 };
 
 // The organizer of a private group runs the draw. (Public pools are drawn automatically in Phase 6.)
 export default handler(async (req, res) => {

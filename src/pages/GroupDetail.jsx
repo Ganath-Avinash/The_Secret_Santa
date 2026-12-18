@@ -9,8 +9,19 @@ import RevealCard from '../components/RevealCard.jsx';
 import ChatCard from '../components/ChatCard.jsx';
 import TaskPanel from '../components/TaskPanel.jsx';
 import PurchaseCard from '../components/PurchaseCard.jsx';
+import OrganizerRules from '../components/OrganizerRules.jsx';
+import AllWishlists from '../components/AllWishlists.jsx';
 import { timeline } from '../lib/timeline.js';
+import { calendarDates, googleLink, icsFor } from '../lib/calendar.js';
+import { ideasFor } from '../lib/giftIdeas.js';
 import { groupMsg } from '../lib/groupErrors.js';
+
+function downloadIcs(name, startsAt) {
+  const url = URL.createObjectURL(new Blob([icsFor(name, startsAt)], { type: 'text/calendar' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'secret-santa-dates.ics'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 const STATUS = { open: 'Open', drawn: 'Drawn', running: 'In play', revealed: 'Revealed', cancelled: 'Cancelled' };
 
@@ -86,6 +97,11 @@ export default function GroupDetail() {
       setNote({ ok: false, text });
     } finally { setBusy(''); }
   }
+  async function rerun() {
+    setBusy('rerun'); setNote(null);
+    try { const d = await api('/rerun', { method: 'POST', body: { groupId: id } }); navigate(`/group/${d.group.id}`); }
+    catch (x) { setNote({ ok: false, text: groupMsg(x) }); setBusy(''); }
+  }
   async function cancel() {
     if (!window.confirm('Cancel this group? This can’t be undone.')) return;
     try { await api(`/group?id=${id}`, { method: 'DELETE' }); navigate('/group'); } catch (x) { setNote({ ok: false, text: groupMsg(x) }); }
@@ -117,6 +133,11 @@ export default function GroupDetail() {
               <h2>Day {t.day} of 7</h2>
               <p className="onb-sub">{t.phase === 'buying' ? 'Time to choose and buy a gift from their wishlist.' : t.phase === 'delivery' ? 'Purchase window is over. Gifts should be on their way.' : 'The week is up. Delivery should be complete.'}</p>
               <ol className="tline">{steps.map(([d, label, done]) => <li key={d} className={done ? 'is-done' : ''}><strong>{d}</strong><span>{label}</span></li>)}</ol>
+              <div className="cal-row">
+                <span>Add to calendar:</span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadIcs(g.name, g.startsAt)}>Apple / Outlook (.ics)</button>
+                {calendarDates(g.startsAt).map((d) => <a key={d.key} className="btn btn-ghost btn-sm" href={googleLink(g.name, d)} target="_blank" rel="noreferrer noopener">Google: {d.key === 'buy' ? 'buy-by day' : 'delivery day'}</a>)}
+              </div>
             </div>
           );
         })()}
@@ -159,6 +180,12 @@ export default function GroupDetail() {
           </div>
         )}
 
+        {g.status === 'running' && me.isParticipant && target && (
+          <details className="card panel ideas">
+            <summary>Stuck for ideas? {ideasFor(g.budget).label}</summary>
+            <ul className="ticks">{ideasFor(g.budget).ideas.map((i) => <li key={i}><Icon name="gift" /> {i}</li>)}</ul>
+          </details>
+        )}
         {g.status === 'running' && me.isParticipant && target && <PurchaseCard groupId={id} budget={g.budget} onChange={load} />}
         {(g.status === 'running' || g.status === 'revealed') && data.sides.santa && <>{g.status === 'running' && <TaskPanel groupId={id} side="santa" />}<ChatCard groupId={id} side="santa" /></>}
 
@@ -166,11 +193,12 @@ export default function GroupDetail() {
         {(g.status === 'running' || g.status === 'revealed') && data.sides.receiver && <>{g.status === 'running' && <TaskPanel groupId={id} side="receiver" />}<ChatCard groupId={id} side="receiver" /></>}
 
         {(g.status === 'running' || g.status === 'revealed') && (data.sides.receiver || me.isOrganizer) && <h2 className="zone-h"><Icon name="users" /> The whole group</h2>}
-        {g.status === 'running' && <p className="onb-sub">{data.purchases.count} of {g.participants} gifts bought so far.</p>}
+        {g.status === 'running' && <p className="onb-sub">{data.purchases.count} of {g.participants} gifts bought so far{me.isOrganizer && data.purchases.total != null ? `, ₹${data.purchases.total} spent in total (limit ₹${g.budget} each)` : ''}.</p>}
         {(g.status === 'running' || g.status === 'revealed') && (data.sides.receiver || me.isOrganizer) && <DeliveryCard groupId={id} isReceiver={data.sides.receiver} isOrganizer={me.isOrganizer} onRevealed={load} />}
 
         {open && me.isParticipant && g.kind === 'public' && !data.readiness.meComplete && <p className="auth-err" role="status">Add at least 3 wishlist items before the draw. People without a complete wishlist are left out of it.</p>}
         {open && me.isParticipant && <div><Link className="btn btn-ghost" to={`/wishlist?group=${id}`}>Edit my wishlist</Link></div>}
+        {g.status === 'running' && me.isParticipant && data.lateJoiner && <div><Link className="btn btn-ghost" to={`/wishlist?group=${id}`}>Add your wishlist</Link></div>}
 
         {open && (
           <p className={'status-note' + (enough ? ' is-ok' : '')} role="status">
@@ -178,6 +206,18 @@ export default function GroupDetail() {
             {g.kind === 'public' && g.fillDeadline && ` This group is drawn at ${g.maxSize} people, or after ${new Date(g.fillDeadline).toLocaleString()} if it has ${g.minSize} or more.`}
           </p>
         )}
+
+        {me.isOrganizer && g.kind === 'private' && ['revealed', 'cancelled'].includes(g.status) && (
+          <div className="card panel">
+            <h2>Play again?</h2>
+            <p className="onb-sub">Start a new round with the same people, budget and rules. They get an invite to join, their old wishlists come along, and the draw avoids last round’s pairs.</p>
+            <div className="onb-actions"><button className="btn btn-primary" disabled={busy === 'rerun'} onClick={rerun}>{busy === 'rerun' ? 'Setting up…' : 'Run it again'} <Icon name="shuffle" /></button></div>
+          </div>
+        )}
+
+        {g.wishlistVisibility === 'everyone' && g.status !== 'cancelled' && (me.isParticipant || me.isOrganizer) && <AllWishlists groupId={id} />}
+
+        {me.isOrganizer && g.kind === 'private' && ['open', 'running'].includes(g.status) && <OrganizerRules group={g} members={members} exclusions={data.exclusions || []} onChange={load} />}
 
         {me.isOrganizer && g.kind === 'private' && ['open', 'drawn', 'running'].includes(g.status) && (
           <div className="card panel">
@@ -223,7 +263,7 @@ export default function GroupDetail() {
                 <span className="m-tags">
                   {m.isOrganizer && <span className="gtag gtag-org">{m.isParticipant ? 'Organizer + player' : 'Organizer'}</span>}
                   {m.status === 'invited' && <span className="gtag">Invited</span>}
-                  {m.purchased && <span className="gtag gtag-org">Bought</span>}
+                  {m.purchased && <span className="gtag gtag-org">Bought{m.spent != null ? ` ₹${m.spent}` : ''}</span>}{m.spent > g.budget && <span className="gtag" style={{ color: '#8a2d16' }}>Over budget</span>}
                   {m.purchased && g.kind === 'private' && <a className="linkish" href={`/api/proof?groupId=${id}&memberId=${m.id}`} target="_blank" rel="noreferrer noopener">View proof</a>}
                 </span>
                 {(open || g.status === 'running') && !m.isOrganizer && m.status === 'joined' && (me.isOrganizer || m.isMe) && (

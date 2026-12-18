@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { makeAssignments } from '../../src/lib/draw.js';
+import { makeAssignments, pairKey } from '../../src/lib/draw.js';
 import { isComplete } from '../../src/lib/wishlist.js';
 import { notifyDrawn } from './notify.js';
 import { poolReady } from '../../src/lib/timeline.js';
@@ -13,7 +13,7 @@ export async function readiness(sql, groupId) {
 // Draws names for a group. Run inside a transaction. Returns { ok } or { error, ... }.
 // opts.dropIncomplete: (public pools) people without a complete wishlist are removed instead of blocking the draw.
 export async function drawGroup(tx, groupId, opts = {}) {
-  const [g] = await tx`select id, status, min_size from groups where id = ${groupId} for update`;
+  const [g] = await tx`select id, status, min_size, previous_group_id from groups where id = ${groupId} for update`;
   if (!g) return { error: 'not_found' };
   if (g.status !== 'open') return { error: 'group_closed' };
   let people = await readiness(tx, groupId);
@@ -25,10 +25,16 @@ export async function drawGroup(tx, groupId, opts = {}) {
   if (people.length < g.min_size) return { error: 'not_enough_members', needed: g.min_size };
   const lacking = people.filter((p) => !isComplete(p.items));
   if (lacking.length) return { error: 'wishlists_incomplete', names: lacking.map((p) => p.name) };
-  const pairs = makeAssignments(people.map((p) => p.userId), () => randomInt(0, 2 ** 31) / 2 ** 31);
-  for (const [giver, receiver] of pairs) {
-    await tx`insert into assignments (group_id, giver_id, receiver_id) values (${groupId}, ${giver}, ${receiver})`;
-  }
+  const ids = people.map((p) => p.userId);
+  const rand = () => randomInt(0, 2 ** 31) / 2 ** 31;
+  // Hard rules: pairs the organizer excluded (both directions). Soft rule: nobody gets last round's person again, dropped only if it makes the draw impossible.
+  const rules = await tx`select ma.user_id as a, mb.user_id as b from exclusions e join members ma on ma.id = e.member_a join members mb on mb.id = e.member_b where e.group_id = ${groupId}`;
+  const hard = new Set(rules.flatMap((r) => [pairKey(r.a, r.b), pairKey(r.b, r.a)]));
+  const last = g.previous_group_id ? await tx`select giver_id, receiver_id from assignments where group_id = ${g.previous_group_id}` : [];
+  const soft = new Set([...hard, ...last.map((r) => pairKey(r.giver_id, r.receiver_id))]);
+  const pairs = makeAssignments(ids, rand, soft) || makeAssignments(ids, rand, hard);
+  if (!pairs) return { error: 'no_valid_draw' };
+  await tx`insert into assignments ${tx(pairs.map(([giver, receiver]) => ({ group_id: groupId, giver_id: giver, receiver_id: receiver })))}`;
   await tx`update groups set status = 'running', drawn_at = now(), starts_at = now() where id = ${groupId}`;
   return { ok: true };
 }

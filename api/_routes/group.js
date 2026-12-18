@@ -14,8 +14,8 @@ export default handler(async (req, res) => {
   if (!isUuid(id)) return json(res, 400, { error: 'invalid_id' });
   const sql = db();
 
-  const [group] = await sql`select id, name, kind, budget, status, organizer_id, invite_code, min_size, max_size, fill_deadline, starts_at from groups where id = ${id}`;
-  const [me] = group ? await sql`select id, is_organizer, is_participant from members where group_id = ${id} and user_id = ${user.id} and status = 'joined'` : [];
+  const [group] = await sql`select id, name, kind, budget, status, organizer_id, invite_code, min_size, max_size, fill_deadline, starts_at, wishlist_visibility, late_join, previous_group_id from groups where id = ${id}`;
+  const [me] = group ? await sql`select id, is_organizer, is_participant, joined_at from members where group_id = ${id} and user_id = ${user.id} and status = 'joined'` : [];
   const isOrganizer = Boolean(group && group.organizer_id === user.id);
   // One 404 for "doesn't exist" and "not yours", so ids can't be probed.
   if (!group || (!isOrganizer && !me)) return json(res, 404, { error: 'not_found' });
@@ -32,8 +32,8 @@ export default handler(async (req, res) => {
                 from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status <> 'removed' order by m.is_organizer desc, m.invited_at`
     : await sql`select m.id, m.status, m.is_organizer as "isOrganizer", m.is_participant as "isParticipant", u.name
                 from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status = 'joined' order by m.joined_at`;
-  const bought = await sql`select m.id as "memberId" from purchases p join members m on m.group_id = p.group_id and m.user_id = p.giver_id where p.group_id = ${id}`;
-  const boughtIds = new Set(bought.map((b) => b.memberId));
+  const bought = await sql`select m.id as "memberId", p.price, p.item from purchases p join members m on m.group_id = p.group_id and m.user_id = p.giver_id where p.group_id = ${id}`;
+  const boughtIds = new Map(bought.map((b) => [b.memberId, b]));
   const participants = rows.filter((m) => m.status === 'joined' && m.isParticipant).length;
 
   const [asg] = await sql`select bool_or(giver_id = ${user.id}) as giver, bool_or(receiver_id = ${user.id}) as receiver from assignments where group_id = ${id}`;
@@ -45,10 +45,13 @@ export default handler(async (req, res) => {
       id: group.id, name: group.name, kind: group.kind, budget: group.budget, status: group.status,
       startsAt: group.starts_at, minSize: group.min_size, maxSize: group.max_size, fillDeadline: group.fill_deadline, participants,
       inviteCode: isOrganizer && group.kind === 'private' ? group.invite_code : null,
+      wishlistVisibility: group.wishlist_visibility, lateJoin: group.late_join, hasPrevious: Boolean(group.previous_group_id),
     },
-    purchases: { count: bought.length },
+    ...(isOrganizer ? { exclusions: await sql`select e.member_a as a, e.member_b as b from exclusions e where e.group_id = ${id}` } : {}),
+    purchases: { count: bought.length, ...(isOrganizer ? { total: bought.reduce((s, b) => s + b.price, 0) } : {}) },
     sides: { santa: Boolean(asg?.giver), receiver: Boolean(asg?.receiver) },
-    members: rows.map((m) => ({ ...m, isMe: m.id === me?.id, ...(isOrganizer ? { purchased: boughtIds.has(m.id) } : {}) })),
+    members: rows.map((m) => ({ ...m, isMe: m.id === me?.id, ...(isOrganizer ? { purchased: boughtIds.has(m.id), spent: boughtIds.get(m.id)?.price ?? null, item: boughtIds.get(m.id)?.item ?? null } : {}) })),
     me: { isOrganizer, isParticipant: Boolean(me?.is_participant) },
+    lateJoiner: Boolean(me && group.starts_at && new Date(me.joined_at) > new Date(group.starts_at)),
   });
 });

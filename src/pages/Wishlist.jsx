@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
+import { ideasFor } from '../lib/giftIdeas.js';
 import { WISH_MAX, WISH_MIN, hasErrors, validateWishlist } from '../lib/wishlist.js';
 
 const blank = () => ({ title: '', url: '', price: '', note: '' });
@@ -68,6 +69,10 @@ function Editor({ groupId }) {
       <Link to={`/group/${groupId}`} className="crumb"><Icon name="arrow" /> {data.group.name}</Link>
       <h1>Your wishlist</h1>
       <p className="onb-sub">{WISH_MIN} to {WISH_MAX} ideas, each ₹{budget} or less. Your Santa picks from these, so add things you’d truly enjoy.</p>
+      <details className="card panel ideas">
+        <summary>Need ideas? {ideasFor(budget).label}</summary>
+        <ul className="ticks">{ideasFor(budget).ideas.map((i) => <li key={i}><Icon name="gift" /> {i}</li>)}</ul>
+      </details>
       <p className={'status-note' + (data.complete ? ' is-ok' : '')} role="status">{data.complete ? `Complete: ${data.items.length} items saved.` : `${data.items.length} saved, ${WISH_MIN} needed.`}</p>
       <form onSubmit={save} noValidate className="wish-form">
         {rows.map((r, i) => (
