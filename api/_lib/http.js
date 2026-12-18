@@ -16,6 +16,18 @@ export function allow(req, res, methods) {
 }
 
 // Wrap a handler: catches errors, logs server side, returns a generic 500.
+// Per-instance write limiter: a runaway client (or script) gets 429 instead of hammering the database.
+const WRITE_LIMIT = 90; // writes per minute per client
+const hits = new Map();
+export function tooManyWrites(req) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return false;
+  const ip = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim();
+  const now = Date.now();
+  const e = hits.get(ip);
+  if (!e || now - e.start > 60000) { hits.set(ip, { start: now, n: 1 }); if (hits.size > 5000) hits.clear(); return false; }
+  return ++e.n > WRITE_LIMIT;
+}
+
 export const REQUEST_TIMEOUT_MS = 12000;
 
 // The database pooler stalls whenever more queries are queued than there are connections (see db.js), so at most
@@ -27,6 +39,7 @@ const release = () => { active--; waiters.shift()?.(); };
 
 export function handler(fn) {
   return async (req, res) => {
+    if (tooManyWrites(req)) return json(res, 429, { error: 'rate_limited' });
     let held = false;
     const free = () => { if (held) { held = false; release(); } };
     // A request that hangs (for example on a dead database socket) is answered with 503 and the pool is rebuilt, so the next try works.

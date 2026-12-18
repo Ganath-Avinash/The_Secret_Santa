@@ -125,6 +125,11 @@ Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue
 - **The big reveal** card (`.reveal`) once every receiver has confirmed: "Santa gave a gift to receiver" rows, your own rows tagged "You gave" / "You received".
 - Chat after the reveal: names shown, the Anonymous checkbox reads "off after the reveal". Tasks are hidden once revealed.
 
+## 10k. Organizer tools and hardening (Phase 11)
+- **Organizer tools** card (private groups, before the reveal): explains dropout repair and offers a ghost "Cancel group" button with a confirm step.
+- Members list in a running group: Remove (organizer) / Leave (self). The ring is repaired quietly: the leaver's Santa now gives to the leaver's receiver; both get a neutral notification; stale chat, tasks and proof for the broken links are cleared. Fewer than 2 players left cancels the group.
+- Writes are limited per client (90 a minute, 429), and the site sends nosniff, frame-deny, referrer and permissions headers.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -141,3 +146,4 @@ Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue
 - 1.0.0 — Phase 8: in-app notifications + bell, draw and day-4 reminder emails, 10-second wishlist peek with anonymous alert (wishlist no longer returned with the receiver).
 - 1.1.0 — Phase 9: anonymous chat, email mini-tasks with one-time links, clues from the Santa's own details, missed-task dares via cron. Also: requests are limited to the DB pool size and time out after 12 s (503) because the Supabase pooler stalls when more queries queue than connections exist.
 - 1.2.0 — Phase 10: delivery confirmation with thank-you (posted to the Santa in chat), group progress meter, exactly-once reveal when the last receiver confirms, reveal card, normal chat afterwards, reveal emails.
+- 1.3.0 — Phase 11: quiet dropout repair mid-game, emergency cancellation, organizer tools card, write rate limit, security headers, README runbook and privacy notes.
