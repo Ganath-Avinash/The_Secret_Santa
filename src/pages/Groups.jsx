@@ -73,6 +73,15 @@ export default function Groups() {
         <p className="profile-line">You are signed in as <strong>{ROLE_INFO[user.role]?.title}</strong>. <Link className="linkish" to="/options">Change role</Link> · <Link className="linkish" to="/details">Edit address</Link> · <Link className="linkish" to="/how-it-works">How it works</Link></p>
         {err.code === 'profile_incomplete' && <p className="auth-err" role="alert">{groupMsg({ code: 'profile_incomplete' })} <Link to="/details"><u>Add it now</u></Link></p>}
 
+        {groups?.length > 0 && (
+          <div className="panel-plain">
+          <h2>My groups</h2>
+          {groups === null ? <p className="onb-sub" role="status">Loading…</p>
+            : groups.length === 0 ? <p className="onb-sub">You aren’t in any group yet.</p>
+            : <div className="gcards">{groups.map((g) => <GroupCard key={g.id} g={g} />)}</div>}
+        </div>
+        )}
+
         {org && (
           <form className="card panel" onSubmit={create} noValidate>
             <h2>Create a private group</h2>
@@ -83,12 +92,14 @@ export default function Groups() {
                 <input id="gbudget" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ''))} /></div>
             </div>
             <div className="chips" aria-label="Suggested budgets">
-              {BUDGET_TIERS.map((t) => <button key={t} type="button" className={'chip' + (String(t) === budget ? ' is-on' : '')} onClick={() => setBudget(String(t))}>₹{t}</button>)}
+              {BUDGET_TIERS.map((t) => <button key={t} type="button" className={'chip' + (String(t) === budget ? ' is-on' : '')} onClick={() => setBudget(String(t))}>₹{t.toLocaleString('en-IN')}</button>)}
             </div>
             {err.create && <p className="auth-err" role="alert">{err.create}</p>}
             <div className="onb-actions"><button className="btn btn-primary" disabled={busy === 'create'}>{busy === 'create' ? 'Creating…' : 'Create group'} <Icon name="arrow" /></button></div>
           </form>
         )}
+
+        {groups?.length === 0 && <p className="empty-note">You aren’t in any group yet. {org && part ? 'Create one below, join a public pool, or paste an invite link.' : org ? 'Create your first one below.' : 'Join a public pool or paste an invite link below.'}</p>}
 
         {part && (
           <div className="panel-plain">
@@ -97,7 +108,7 @@ export default function Groups() {
             <div className="tier-grid">
               {tiers.map((t) => (
                 <div key={t.tier} className="card tier">
-                  <strong className="tier-amt">₹{t.tier}</strong>
+                  <strong className="tier-amt">₹{t.tier.toLocaleString('en-IN')}</strong>
                   <span className="tier-meta">{t.participants} of {t.capacity} joined</span>
                   <div className="meter" role="img" aria-label={`${t.participants} of ${t.capacity} joined`}><span style={{ width: `${(t.participants / t.capacity) * 100}%` }} /></div>
                   {t.joinedGroupId
@@ -116,12 +127,6 @@ export default function Groups() {
           </div>
         )}
 
-        <div className="panel-plain">
-          <h2>My groups</h2>
-          {groups === null ? <p className="onb-sub" role="status">Loading…</p>
-            : groups.length === 0 ? <p className="onb-sub">You aren’t in any group yet.</p>
-            : <div className="gcards">{groups.map((g) => <GroupCard key={g.id} g={g} />)}</div>}
-        </div>
       </div>
     </section>
   );

@@ -18,7 +18,7 @@ export default function Footer() {
           </div>
           {cols.map((c) => (
             <nav key={c.h} aria-label={c.h}>
-              <h4>{c.h}</h4>
+              <h2 className="foot-h">{c.h}</h2>
               <ul>{c.items.map(([t, to]) => <li key={t}><Link to={to}>{t}</Link></li>)}</ul>
             </nav>
           ))}

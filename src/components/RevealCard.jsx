@@ -7,7 +7,7 @@ export default function RevealCard({ groupId }) {
   useEffect(() => { api(`/reveal?groupId=${groupId}`).then((d) => setPairs(d.pairs)).catch(() => setPairs([])); }, [groupId]);
   if (!pairs) return null;
   return (
-    <div className="card panel reveal">
+    <div className="card panel spotlight">
       <h2>The big reveal</h2>
       <p className="onb-sub">Everyone said thank you. Here is who was whose Secret Santa.</p>
       <ul className="mlist reveal-list">

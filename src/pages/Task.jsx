@@ -28,7 +28,7 @@ export default function Task() {
       <span className="pill">A task from your Secret Santa</span>
       <h1>{t.title}</h1>
       {clue ? (
-        <div className="card panel reveal"><h2>Clue unlocked</h2><p className="onb-sub">{clue}</p><Link className="btn btn-primary" to="/group">Back to my groups</Link></div>
+        <div className="card panel spotlight"><h2>Clue unlocked</h2><p className="onb-sub">{clue}</p><Link className="btn btn-primary" to="/group">Back to my groups</Link></div>
       ) : closed ? <p className="auth-err" role="status">{t.status === 'done' ? ERR.already_done : ERR.task_missed}</p> : (
         <form className="card panel" onSubmit={submit} noValidate>
           <p className="onb-sub">Answer before {new Date(t.dueAt).toLocaleString()} to unlock a clue about who your Santa is.</p>
