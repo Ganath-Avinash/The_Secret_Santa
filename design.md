@@ -88,6 +88,13 @@ Both live inside `Layout` (header + footer) and `RequireAuth`.
 - Header: signed-in state shows first name + **Sign out** as a ghost pill (`.signout`, brand fill on hover).
 - Redirect rule after sign in: no role → `/options`, otherwise `/group`.
 
+## 10c. Groups (Phase 3)
+All inside `Layout`, behind `RequireAuth needRole` (no role → `/options`).
+- **`/group`** (Step 3 of 3): (1) *Create a private group* card for O / O+P (name, budget input + ₹ tier chips), (2) *Join a public group* for O+P / P: five tier cards (`.tier`: Fraunces amount, "x of 20 joined", `.meter` bar, Join / Open my group) and an "invite link or code" bar, (3) *My groups* grid of `.gcard` cards (tags: Public/Private, Organizer, status).
+- **`/group/:id`**: breadcrumb, tags, h1, budget + count, a `.status-note` (sage; accent-tinted when there are enough people), organizer-only *Invite people* card (read-only invite link + Copy, textarea for emails → Send invites; result note lists invited / already / ignored / email failed), member list (`.mlist` rows: avatar, name, email only for the organizer, tags, Remove / Leave), Cancel group (danger ghost button).
+- **`/join/:code`**: invite landing card (organizer name, budget, people so far, two reassurance bullets), Join button, clear errors with a link to fix (Details / Options).
+- Tokens only; chips, tags and meters follow the pill / sage / brand palette so all seasons work.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -95,3 +102,4 @@ Both live inside `Layout` (header + footer) and `RequireAuth`.
 - 0.3.1 — Auth page is now chrome-free split screen with Back to home, segmented code boxes.
 - 0.4.0 — Phase 2: role selection, delivery details, Sign out pill, profile API.
 - 0.4.2 — Removed the temporary developer login.
+- 0.5.0 — Phase 3: groups, email invites + invite link, public budget pools, member management.
