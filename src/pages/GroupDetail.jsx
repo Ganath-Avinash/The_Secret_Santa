@@ -4,6 +4,8 @@ import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { inviteLink } from '../lib/groups.js';
 import { PEEK_SECONDS } from '../lib/peek.js';
+import DeliveryCard from '../components/DeliveryCard.jsx';
+import RevealCard from '../components/RevealCard.jsx';
 import ChatCard from '../components/ChatCard.jsx';
 import TaskPanel from '../components/TaskPanel.jsx';
 import PurchaseCard from '../components/PurchaseCard.jsx';
@@ -112,8 +114,10 @@ export default function GroupDetail() {
           );
         })()}
 
-        {g.status === 'running' && data.sides.santa && <><TaskPanel groupId={id} side="santa" /><ChatCard groupId={id} side="santa" /></>}
-        {g.status === 'running' && data.sides.receiver && <><TaskPanel groupId={id} side="receiver" /><ChatCard groupId={id} side="receiver" /></>}
+        {g.status === 'revealed' && <RevealCard groupId={id} />}
+        {(g.status === 'running' || g.status === 'revealed') && data.sides.santa && <>{g.status === 'running' && <TaskPanel groupId={id} side="santa" />}<ChatCard groupId={id} side="santa" /></>}
+        {(g.status === 'running' || g.status === 'revealed') && data.sides.receiver && <>{g.status === 'running' && <TaskPanel groupId={id} side="receiver" />}<ChatCard groupId={id} side="receiver" /></>}
+        {(g.status === 'running' || g.status === 'revealed') && (data.sides.receiver || me.isOrganizer) && <DeliveryCard groupId={id} isReceiver={data.sides.receiver} isOrganizer={me.isOrganizer} onRevealed={load} />}
         {g.status === 'running' && me.isParticipant && target && <PurchaseCard groupId={id} budget={g.budget} onChange={load} />}
         {g.status === 'running' && <p className="onb-sub">{data.purchases.count} of {g.participants} gifts bought so far.</p>}
 

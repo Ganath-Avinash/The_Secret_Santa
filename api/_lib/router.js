@@ -14,6 +14,8 @@ import peek from '../_routes/peek.js';
 import notifications from '../_routes/notifications.js';
 import messages from '../_routes/messages.js';
 import tasks from '../_routes/tasks.js';
+import delivery from '../_routes/delivery.js';
+import reveal from '../_routes/reveal.js';
 import receiver from '../_routes/receiver.js';
 import authRequest from '../_routes/auth/request.js';
 import authVerify from '../_routes/auth/verify.js';
@@ -21,7 +23,7 @@ import authLogout from '../_routes/auth/logout.js';
 
 // Add every new endpoint here. Paths are relative to /api.
 export const routes = {
-  health, me, groups, group, 'group-members': groupMembers, join, pools, wishlist, draw, receiver, messages, tasks, peek, notifications, purchase, proof, 'cron-tick': cronTick,
+  health, me, groups, group, 'group-members': groupMembers, join, pools, wishlist, draw, receiver, delivery, reveal, messages, tasks, peek, notifications, purchase, proof, 'cron-tick': cronTick,
   'auth/request': authRequest, 'auth/verify': authVerify, 'auth/logout': authLogout,
 };
 
