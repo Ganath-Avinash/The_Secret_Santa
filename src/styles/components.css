@@ -331,3 +331,9 @@
 /* Draw reveal (Phase 5) */
 .reveal { text-align: left; border-color: var(--brand); }
 .reveal-name { font-size: clamp(1.8rem, 5vw, 2.6rem) !important; color: var(--brand); }
+
+/* Timeline (Phase 6) */
+.tline { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.tline li { display: grid; gap: .15rem; padding: .8rem 1rem; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--paper); }
+.tline li span { font-size: .88rem; color: var(--ink-soft); }
+.tline li.is-done { background: var(--sage); border-color: transparent; }

@@ -1,6 +1,7 @@
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
+import { drawReadyPools, } from '../_lib/draw.js';
 import { ERROR_STATUS, joinAsParticipant, newInviteCode } from '../_lib/groups.js';
 import { BUDGET_TIERS, PUBLIC_FILL_HOURS, PUBLIC_MAX, PUBLIC_MIN } from '../../src/lib/groups.js';
 
@@ -48,5 +49,6 @@ export default handler(async (req, res) => {
     return r.error ? r : { groupId: g.id };
   });
   if (result.error) return json(res, ERROR_STATUS[result.error] || 400, { error: result.error });
+  await drawReadyPools(sql).catch((e) => console.error('auto-draw failed', e.message)); // a join may have just filled the pool
   json(res, 200, result);
 });
