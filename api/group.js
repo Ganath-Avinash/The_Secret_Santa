@@ -1,0 +1,44 @@
+import { db } from './_lib/db.js';
+import { allow, handler, json } from './_lib/http.js';
+import { currentUser } from './_lib/session.js';
+
+const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
+
+export default handler(async (req, res) => {
+  if (!allow(req, res, ['GET', 'DELETE'])) return;
+  const user = await currentUser(req);
+  if (!user) return json(res, 401, { error: 'unauthenticated' });
+  const id = req.query?.id;
+  if (!isUuid(id)) return json(res, 400, { error: 'invalid_id' });
+  const sql = db();
+
+  const [group] = await sql`select id, name, kind, budget, status, organizer_id, invite_code, min_size, max_size, fill_deadline from groups where id = ${id}`;
+  const [me] = group ? await sql`select id, is_organizer, is_participant from members where group_id = ${id} and user_id = ${user.id} and status = 'joined'` : [];
+  const isOrganizer = Boolean(group && group.organizer_id === user.id);
+  // One 404 for "doesn't exist" and "not yours", so ids can't be probed.
+  if (!group || (!isOrganizer && !me)) return json(res, 404, { error: 'not_found' });
+
+  if (req.method === 'DELETE') {
+    if (!isOrganizer) return json(res, 403, { error: 'forbidden' });
+    if (group.status !== 'open') return json(res, 409, { error: 'group_closed' });
+    await sql`update groups set status = 'cancelled' where id = ${id}`;
+    return json(res, 200, { ok: true });
+  }
+
+  const rows = isOrganizer
+    ? await sql`select m.id, m.email, m.status, m.is_organizer as "isOrganizer", m.is_participant as "isParticipant", u.name
+                from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status <> 'removed' order by m.is_organizer desc, m.invited_at`
+    : await sql`select m.id, m.status, m.is_organizer as "isOrganizer", m.is_participant as "isParticipant", u.name
+                from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status = 'joined' order by m.joined_at`;
+  const participants = rows.filter((m) => m.status === 'joined' && m.isParticipant).length;
+
+  json(res, 200, {
+    group: {
+      id: group.id, name: group.name, kind: group.kind, budget: group.budget, status: group.status,
+      minSize: group.min_size, maxSize: group.max_size, fillDeadline: group.fill_deadline, participants,
+      inviteCode: isOrganizer && group.kind === 'private' ? group.invite_code : null,
+    },
+    members: rows.map((m) => ({ ...m, isMe: m.id === me?.id })),
+    me: { isOrganizer, isParticipant: Boolean(me?.is_participant) },
+  });
+});

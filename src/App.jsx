@@ -5,6 +5,9 @@ import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import Auth from './pages/Auth.jsx';
 import Options from './pages/Options.jsx';
 import Details from './pages/Details.jsx';
+import Groups from './pages/Groups.jsx';
+import GroupDetail from './pages/GroupDetail.jsx';
+import Join from './pages/Join.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { placeholderRoutes } from './data/routes.js';
@@ -17,7 +20,10 @@ export default function App() {
         <Route index element={<Landing />} />
         <Route path="options" element={<RequireAuth><Options /></RequireAuth>} />
         <Route path="details" element={<RequireAuth><Details /></RequireAuth>} />
-        {placeholderRoutes.filter((r) => !["auth", "options", "details"].includes(r.path)).map((r) => (
+        <Route path="group" element={<RequireAuth needRole><Groups /></RequireAuth>} />
+        <Route path="group/:id" element={<RequireAuth needRole><GroupDetail /></RequireAuth>} />
+        <Route path="join/:code" element={<RequireAuth needRole><Join /></RequireAuth>} />
+        {placeholderRoutes.filter((r) => !["auth", "options", "details", "group"].includes(r.path)).map((r) => (
           <Route key={r.path} path={r.path} element={<RequireAuth><PlaceholderPage {...r} /></RequireAuth>} />
         ))}
         <Route path="*" element={<NotFound />} />
