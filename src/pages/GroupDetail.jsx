@@ -132,6 +132,16 @@ export default function GroupDetail() {
           <div className="card panel reveal">
             <span className="pill">You are the Secret Santa for</span>
             <h2 className="reveal-name">{target.receiver.name}</h2>
+            {target.receiver.ship && (
+              <address className="ship-box">
+                <strong>Send the gift to</strong>
+                <span>{target.receiver.name}</span>
+                <span>{target.receiver.ship.addressLine}</span>
+                <span>{target.receiver.ship.city}, {target.receiver.ship.state} {target.receiver.ship.pincode}</span>
+                {target.receiver.ship.phone && <span>Phone: {target.receiver.ship.phone}</span>}
+                <small>Only you can see this. It disappears when the group ends.</small>
+              </address>
+            )}
             {!peek ? (
               <>
                 <p className="onb-sub">Want a look at their wishlist? You get {PEEK_SECONDS} seconds, and they’ll get an anonymous “someone peeked” alert.</p>

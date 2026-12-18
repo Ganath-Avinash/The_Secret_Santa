@@ -11,3 +11,18 @@ describe('write rate limit', () => {
     expect(tooManyWrites(req('POST', '9.9.9.3'))).toBe(false);
   });
 });
+
+import { foreignOrigin } from '../../api/_lib/http.js';
+describe('origin check', () => {
+  const r = (method, origin, host = 'app.example.com') => ({ method, headers: { origin, host } });
+  it('allows same-site writes, reads, and header-less scripts', () => {
+    expect(foreignOrigin(r('POST', 'https://app.example.com'))).toBe(false);
+    expect(foreignOrigin(r('GET', 'https://evil.com'))).toBe(false);
+    expect(foreignOrigin({ method: 'POST', headers: { host: 'app.example.com' } })).toBe(false);
+    expect(foreignOrigin(r('POST', 'http://localhost:5173', 'localhost:3001'))).toBe(false);
+  });
+  it('refuses cross-site writes', () => {
+    expect(foreignOrigin(r('POST', 'https://evil.com'))).toBe(true);
+    expect(foreignOrigin(r('DELETE', 'null'))).toBe(true);
+  });
+});

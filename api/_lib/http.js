@@ -28,6 +28,21 @@ export function tooManyWrites(req) {
   return ++e.n > WRITE_LIMIT;
 }
 
+// Cross-site writes are refused: a browser always sends Origin on POST/PUT/PATCH/DELETE, and it must be our own host
+// (or APP_URL, or another localhost port in development). Requests without Origin (scripts, cron) are not browser-driven.
+export function foreignOrigin(req) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return false;
+  const origin = req.headers?.origin;
+  if (!origin) return false;
+  let host;
+  try { host = new URL(origin).hostname; } catch { return true; }
+  const mine = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '').split(':')[0];
+  let app = '';
+  try { app = new URL(process.env.APP_URL || '').hostname; } catch { /* unset */ }
+  const local = (x) => x === 'localhost' || x === '127.0.0.1';
+  return !(host === mine || host === app || (local(host) && local(mine)));
+}
+
 export const REQUEST_TIMEOUT_MS = 12000;
 
 // The database pooler stalls whenever more queries are queued than there are connections (see db.js), so at most
@@ -39,6 +54,7 @@ const release = () => { active--; waiters.shift()?.(); };
 
 export function handler(fn) {
   return async (req, res) => {
+    if (foreignOrigin(req)) return json(res, 403, { error: 'forbidden_origin' });
     if (tooManyWrites(req)) return json(res, 429, { error: 'rate_limited' });
     let held = false;
     const free = () => { if (held) { held = false; release(); } };

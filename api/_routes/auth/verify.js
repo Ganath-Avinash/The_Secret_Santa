@@ -15,12 +15,10 @@ export default handler(async (req, res) => {
   const [otp] = await sql`select id, code_hash, attempts, expires_at from otp_codes
     where lower(email) = ${email} and used_at is null order by created_at desc limit 1`;
   if (!otp || otp.expires_at < new Date()) return json(res, 400, { error: 'code_expired' });
-  if (otp.attempts >= OTP_MAX_ATTEMPTS) return json(res, 429, { error: 'too_many_attempts' });
-
-  if (!codeMatches(code, email, otp.code_hash)) {
-    await sql`update otp_codes set attempts = attempts + 1 where id = ${otp.id}`;
-    return json(res, 400, { error: 'wrong_code' });
-  }
+  // Count the attempt first, atomically, so parallel guesses can't slip past the limit.
+  const [tried] = await sql`update otp_codes set attempts = attempts + 1 where id = ${otp.id} and attempts < ${OTP_MAX_ATTEMPTS} returning attempts`;
+  if (!tried) return json(res, 429, { error: 'too_many_attempts' });
+  if (!codeMatches(code, email, otp.code_hash)) return json(res, 400, { error: 'wrong_code' });
 
   // Unknown email with no name: tell the UI to switch to sign up, without burning the code.
   let [user] = await sql`select id, name, email, role from users where lower(email) = ${email}`;
