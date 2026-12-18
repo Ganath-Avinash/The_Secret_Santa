@@ -1,3 +1,5 @@
+import { DB_MAX_CONNECTIONS, resetDb } from './db.js';
+
 // Tiny helpers so every endpoint answers JSON the same way and never leaks internals.
 export function json(res, status, body) {
   res.statusCode = status;
@@ -14,13 +16,37 @@ export function allow(req, res, methods) {
 }
 
 // Wrap a handler: catches errors, logs server side, returns a generic 500.
+export const REQUEST_TIMEOUT_MS = 12000;
+
+// The database pooler stalls whenever more queries are queued than there are connections (see db.js), so at most
+// DB_MAX_CONNECTIONS requests run at once per instance; extra requests wait their turn here instead.
+let active = 0;
+const waiters = [];
+const acquire = async () => { if (active >= DB_MAX_CONNECTIONS) await new Promise((r) => waiters.push(r)); active++; };
+const release = () => { active--; waiters.shift()?.(); };
+
 export function handler(fn) {
   return async (req, res) => {
+    let held = false;
+    const free = () => { if (held) { held = false; release(); } };
+    // A request that hangs (for example on a dead database socket) is answered with 503 and the pool is rebuilt, so the next try works.
+    const timer = setTimeout(() => {
+      if (res.writableEnded) return;
+      console.error('request timed out', req.method, req.url);
+      resetDb();
+      json(res, 503, { error: 'timeout' });
+      free();
+    }, REQUEST_TIMEOUT_MS);
     try {
+      await acquire(); held = true;
+      if (res.writableEnded) return;
       await fn(req, res);
     } catch (err) {
       console.error(err);
       if (!res.writableEnded) json(res, 500, { error: 'server_error' });
+    } finally {
+      clearTimeout(timer);
+      free();
     }
   };
 }

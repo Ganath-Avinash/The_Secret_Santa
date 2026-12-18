@@ -1,4 +1,5 @@
 import { sendMail } from './mail.js';
+import { dareFor } from '../../src/lib/tasks.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -43,6 +44,17 @@ export async function sendBuyReminders(sql) {
   for (const r of rows) {
     await notify(sql, { userId: r.giver_id, groupId: r.group_id, kind: 'remind_buy', email: true,
       title: `One day left to buy in ${r.name}`, body: 'Purchases are due by the end of day 5. Mark your gift as bought with a photo of the receipt.' });
+  }
+  return rows.length;
+}
+
+// Marks overdue tasks as missed: the receiver simply gets no clue, and the Santa gets a playful dare in the chat.
+export async function markMissedTasks(sql) {
+  const rows = await sql`update tasks set status = 'missed' where status = 'sent' and due_at < now() returning id, group_id, giver_id, title`;
+  for (const [i, t] of rows.entries()) {
+    const dare = dareFor(Math.floor(Date.now() / 1000) + i);
+    await sql`insert into messages (group_id, giver_id, sender, visible_to, body) values (${t.group_id}, ${t.giver_id}, 'system', 'santa', ${`Your receiver missed “${t.title}”. ${dare}`.slice(0, 500)})`;
+    await notify(sql, { userId: t.giver_id, groupId: t.group_id, kind: 'task_missed', title: 'A task went unanswered', body: 'No clue was unlocked. A dare is waiting in your chat.' });
   }
   return rows.length;
 }

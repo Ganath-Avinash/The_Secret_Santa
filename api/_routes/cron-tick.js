@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { drawReadyPools } from '../_lib/draw.js';
-import { sendBuyReminders } from '../_lib/notify.js';
+import { markMissedTasks, sendBuyReminders } from '../_lib/notify.js';
 
 const same = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -15,5 +15,6 @@ export default handler(async (req, res) => {
   const sql = db();
   const drawn = await drawReadyPools(sql);
   const reminded = await sendBuyReminders(sql);
-  json(res, 200, { ok: true, drawn, reminded });
+  const missed = await markMissedTasks(sql);
+  json(res, 200, { ok: true, drawn, reminded, missed });
 });
