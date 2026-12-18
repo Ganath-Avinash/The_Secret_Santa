@@ -99,6 +99,9 @@ All inside `Layout`, behind `RequireAuth needRole` (no role → `/options`).
 - **`/wishlist`** (no query): group picker using `.gcard` cards. **`/wishlist?group=ID`**: editor with a status note (sage; accent when complete), one `.card.panel` per item (name, ₹ price, optional link, optional note, Remove), "Add another item" ghost button (max 10), Save. Errors sit under each field (`.field-err`, red border via aria-invalid) and use the shared validator so client and server agree.
 - Group detail shows "Edit my wishlist" for participants while the group is open.
 
+## 10e. Draw and reveal (Phase 5)
+Group page, organizer: a *Draw names* card (readiness line, "Waiting on wishlists from: names", primary button with shuffle icon, disabled until ready). After the draw, participants see a `.reveal` card (brand border): pill "You are the Secret Santa for", large brand-colour name, their receiver's wishlist as `.mlist` rows with price tags and Open link. Nobody, including the organizer, sees who gives to whom. Wishlists stay editable until the group starts.
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -108,3 +111,4 @@ All inside `Layout`, behind `RequireAuth needRole` (no role → `/options`).
 - 0.4.2 — Removed the temporary developer login.
 - 0.5.0 — Phase 3: groups, email invites + invite link, public budget pools, member management.
 - 0.6.0 — Phase 4: per-group wishlist (3 to 10 items, price at or under the group budget, optional link and note).
+- 0.7.0 — Phase 5: derangement draw (single shuffled ring, no self-draws), organizer-triggered, receiver-only access.

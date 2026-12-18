@@ -1,6 +1,8 @@
 import { db } from './_lib/db.js';
 import { allow, handler, json } from './_lib/http.js';
 import { currentUser } from './_lib/session.js';
+import { readiness } from './_lib/draw.js';
+import { isComplete } from '../src/lib/wishlist.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
@@ -32,7 +34,10 @@ export default handler(async (req, res) => {
                 from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status = 'joined' order by m.joined_at`;
   const participants = rows.filter((m) => m.status === 'joined' && m.isParticipant).length;
 
+  const ready = group.status === 'open' ? await readiness(sql, id) : [];
+  const lacking = ready.filter((p) => !isComplete(p.items));
   json(res, 200, {
+    readiness: { total: ready.length, lacking: lacking.length, names: isOrganizer ? lacking.map((p) => p.name) : [], meComplete: ready.some((p) => p.userId === user.id && isComplete(p.items)) },
     group: {
       id: group.id, name: group.name, kind: group.kind, budget: group.budget, status: group.status,
       minSize: group.min_size, maxSize: group.max_size, fillDeadline: group.fill_deadline, participants,
