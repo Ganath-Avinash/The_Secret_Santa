@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { inviteLink } from '../lib/groups.js';
+import { PEEK_SECONDS } from '../lib/peek.js';
 import PurchaseCard from '../components/PurchaseCard.jsx';
 import { timeline } from '../lib/timeline.js';
 import { groupMsg } from '../lib/groupErrors.js';
@@ -19,6 +20,7 @@ export default function GroupDetail() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState('');
   const [target, setTarget] = useState(null);
+  const [peek, setPeek] = useState(null); // { items, left }
 
   const load = useCallback(() => api(`/group?id=${id}`).then(setData).catch(() => setMissing(true)), [id]);
   useEffect(() => { load(); }, [load]);
@@ -50,6 +52,17 @@ export default function GroupDetail() {
     if (!window.confirm(self ? 'Leave this group?' : `Remove ${m.name || m.email} from the group?`)) return;
     try { await api(`/group-members?groupId=${id}&memberId=${m.id}`, { method: 'DELETE' }); if (self) navigate('/group'); else await load(); }
     catch (x) { setNote({ ok: false, text: groupMsg(x) }); }
+  }
+  useEffect(() => {
+    if (!peek) return undefined;
+    if (peek.left <= 0) { setPeek(null); return undefined; }
+    const t = setTimeout(() => setPeek((p) => (p ? { ...p, left: p.left - 1 } : p)), 1000);
+    return () => clearTimeout(t);
+  }, [peek]);
+  async function doPeek() {
+    setBusy('peek'); setNote(null);
+    try { const d = await api('/peek', { method: 'POST', body: { groupId: id } }); setPeek({ items: d.items, left: d.seconds }); }
+    catch (x) { setNote({ ok: false, text: groupMsg(x) }); } finally { setBusy(''); }
   }
   async function draw() {
     if (!window.confirm('Draw names now? Nobody can join or leave afterwards, and this can’t be undone.')) return;
@@ -102,13 +115,24 @@ export default function GroupDetail() {
           <div className="card panel reveal">
             <span className="pill">You are the Secret Santa for</span>
             <h2 className="reveal-name">{target.receiver.name}</h2>
-            <p className="onb-sub">Their wishlist (each under ₹{g.budget}). Keep it quiet: they don’t know it’s you.</p>
-            <ul className="mlist">
-              {target.items.map((i) => (
-                <li key={i.id}><div className="m-who"><strong>{i.title}</strong><span>{i.note || ''}</span></div>
-                  <span className="gtag">₹{i.price}</span>{i.url && <a className="linkish" href={i.url} target="_blank" rel="noreferrer noopener">Open link</a>}</li>
-              ))}
-            </ul>
+            {!peek ? (
+              <>
+                <p className="onb-sub">Want a look at their wishlist? You get {PEEK_SECONDS} seconds, and they’ll get an anonymous “someone peeked” alert.</p>
+                <div className="onb-actions"><button className="btn btn-primary" disabled={busy === 'peek' || g.status !== 'running'} onClick={doPeek}>{busy === 'peek' ? 'Opening…' : 'Peek at wishlist'} <Icon name="eye" /></button></div>
+              </>
+            ) : (
+              <>
+                <p className="peek-timer" role="timer">Hiding in {peek.left}s</p>
+                <div className="meter" aria-hidden="true"><span style={{ width: `${(peek.left / PEEK_SECONDS) * 100}%` }} /></div>
+                <ul className="mlist">
+                  {peek.items.length === 0 && <li><div className="m-who"><strong>No items yet</strong></div></li>}
+                  {peek.items.map((i) => (
+                    <li key={i.id}><div className="m-who"><strong>{i.title}</strong><span>{i.note || ''}</span></div>
+                      <span className="gtag">₹{i.price}</span>{i.url && <a className="linkish" href={i.url} target="_blank" rel="noreferrer noopener">Open link</a>}</li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         )}
 

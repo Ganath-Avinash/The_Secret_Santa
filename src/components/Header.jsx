@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import Icon from './Icon.jsx';
 import { navLinks } from '../data/routes.js';
+import Bell from './Bell.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Header() {
@@ -43,6 +44,7 @@ export default function Header() {
           <div className="header-actions">
             {user ? (
               <>
+                <Bell />
                 <span className="signin"><Icon name="user" /> {user.name.split(' ')[0]}</span>
                 <button type="button" className="signout" onClick={signOut}>Sign out</button>
               </>
