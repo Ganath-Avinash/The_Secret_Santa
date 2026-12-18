@@ -1,0 +1,47 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api } from '../lib/api.js';
+import Icon from './Icon.jsx';
+
+const ERR = { too_many_messages: 'That’s a lot of messages. Try again in a bit.', group_closed: 'The chat is closed.' };
+
+// Anonymous chat. The receiver only ever sees "Your Santa"; the toggle unlocks after the reveal (Phase 10).
+export default function ChatCard({ groupId, side }) {
+  const [d, setD] = useState(null);
+  const [text, setText] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const end = useRef(null);
+
+  const load = useCallback(() => api(`/messages?groupId=${groupId}&side=${side}`).then(setD).catch(() => setD({ peer: '', messages: [] })), [groupId, side]);
+  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { end.current?.scrollIntoView?.({ block: 'nearest' }); }, [d?.messages.length]);
+  if (!d) return null;
+
+  async function send(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setBusy(true); setErr('');
+    try { setD(await api('/messages', { method: 'POST', body: { groupId, side, body: text } })); setText(''); }
+    catch (x) { setErr(ERR[x.code] || 'Could not send. Try again.'); } finally { setBusy(false); }
+  }
+  return (
+    <div className="card panel">
+      <h2>{side === 'santa' ? `Chat with ${d.peer}` : 'Chat with your Santa'}</h2>
+      <p className="onb-sub">{side === 'santa' ? 'They only see “Your Santa”, so keep it playful and don’t give yourself away.' : 'You don’t know who they are yet. Messages stay anonymous until the reveal.'}</p>
+      <div className="chat" role="log" aria-live="polite">
+        {d.messages.length === 0 && <p className="chat-empty">No messages yet. Say hello.</p>}
+        {d.messages.map((m, i) => (
+          <div key={i} className={'bubble' + (m.mine ? ' mine' : '') + (m.system ? ' system' : '')}>{m.body}</div>
+        ))}
+        <span ref={end} />
+      </div>
+      <form className="chat-form" onSubmit={send}>
+        <label className="sr-only" htmlFor={`chat-${side}`}>Message</label>
+        <input id={`chat-${side}`} value={text} maxLength={500} placeholder="Write a message" onChange={(e) => setText(e.target.value)} />
+        <button className="btn btn-primary" disabled={busy || !text.trim()}>Send <Icon name="arrow" /></button>
+      </form>
+      <label className="toggle-row"><input type="checkbox" checked disabled readOnly /> Anonymous <span>(on until the reveal)</span></label>
+      {err && <p className="auth-err" role="alert">{err}</p>}
+    </div>
+  );
+}

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 
+// Turns links in a notification into real links (task links arrive this way).
+const linkify = (s) => s.split(/(https?:\/\/\S+)/).map((p, i) => (/^https?:\/\//.test(p) ? <a key={i} href={p}>Open the link</a> : p));
+
 export default function Notifications() {
   const [d, setD] = useState(null);
   useEffect(() => { api('/notifications').then(setD).catch(() => setD({ items: [], unread: 0 })); }, []);
@@ -18,7 +21,7 @@ export default function Notifications() {
             <ul className="mlist">
               {d.items.map((n) => (
                 <li key={n.id} className={n.read ? '' : 'is-unread'}>
-                  <div className="m-who wrap"><strong>{n.title}</strong><span>{n.body}</span>
+                  <div className="m-who wrap"><strong>{n.title}</strong><span>{linkify(n.body)}</span>
                     <span>{new Date(n.createdAt).toLocaleString()}</span></div>
                   {n.groupId && <Link className="linkish" to={`/group/${n.groupId}`} onClick={() => !n.read && read(n.id)}>Open</Link>}
                   {!n.read && <button className="linkish" onClick={() => read(n.id)}>Mark read</button>}

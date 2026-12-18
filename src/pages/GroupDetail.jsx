@@ -4,6 +4,8 @@ import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { inviteLink } from '../lib/groups.js';
 import { PEEK_SECONDS } from '../lib/peek.js';
+import ChatCard from '../components/ChatCard.jsx';
+import TaskPanel from '../components/TaskPanel.jsx';
 import PurchaseCard from '../components/PurchaseCard.jsx';
 import { timeline } from '../lib/timeline.js';
 import { groupMsg } from '../lib/groupErrors.js';
@@ -110,6 +112,8 @@ export default function GroupDetail() {
           );
         })()}
 
+        {g.status === 'running' && data.sides.santa && <><TaskPanel groupId={id} side="santa" /><ChatCard groupId={id} side="santa" /></>}
+        {g.status === 'running' && data.sides.receiver && <><TaskPanel groupId={id} side="receiver" /><ChatCard groupId={id} side="receiver" /></>}
         {g.status === 'running' && me.isParticipant && target && <PurchaseCard groupId={id} budget={g.budget} onChange={load} />}
         {g.status === 'running' && <p className="onb-sub">{data.purchases.count} of {g.participants} gifts bought so far.</p>}
 

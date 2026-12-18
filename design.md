@@ -113,6 +113,13 @@ Givers get a `PurchaseCard` while the group is running: *Mark as purchased* form
 - **Peek**: the reveal card shows the receiver's name only. "Peek at wishlist" reveals the list for 10 seconds with a "Hiding in Ns" timer and a shrinking meter; the receiver gets an anonymous "Someone peeked at your wishlist" alert (max one per 10 minutes).
 - Emails (same card style as invites) go out for the draw and the day-4 buy reminder; peeks stay in-app only.
 
+## 10i. Chat and mini-tasks (Phase 9)
+While a group is *In play*, each person sees up to two thread pairs (one as Santa, one as receiver):
+- **Mini-tasks** card (`.chips` of six tasks; Santa side) or **Clues from your Santa** (receiver side): each row shows the task, status tag (Waiting / Done / Missed), the answer (Santa) or the clue (receiver).
+- **Chat card**: scrolling `.chat` log, bubbles (`.bubble`: own = brand fill right-aligned, other = paper left-aligned, `.system` = dashed sage centred for dares), message input + Send, and an "Anonymous (on until the reveal)" checkbox shown disabled.
+- **/task/:token**: one-card page for the emailed one-time link; answer field, then a "Clue unlocked" card.
+Rules: 24 h per task, one open task at a time, 3 tasks max; a miss gives no clue and the Santa a private dare; the receiver only ever sees "Your Santa".
+
 ## 11. Changelog
 - 0.1.0 — Landing page, tokens, seasonal themes, placeholder routes.
 - 0.2.0 — Phase 0 foundation (no UI change): `/api` serverless skeleton, migrations, `AuthProvider` stub, `src/lib/api.js` client.
@@ -127,3 +134,4 @@ Givers get a `PurchaseCard` while the group is running: *Mark as purchased* form
 - 0.8.0 — Phase 6: 7-day timeline (buy by day 5, deliver by day 7), automatic public draws (full pool, or after the 48 h window with 10+ ready people; pools without enough ready people get another 24 h), daily cron at /api/cron-tick protected by CRON_SECRET.
 - 0.9.0 — Phase 7: mark as purchased with proof upload (image validated server-side, giver and private-group organizer only, late flag after day 5).
 - 1.0.0 — Phase 8: in-app notifications + bell, draw and day-4 reminder emails, 10-second wishlist peek with anonymous alert (wishlist no longer returned with the receiver).
+- 1.1.0 — Phase 9: anonymous chat, email mini-tasks with one-time links, clues from the Santa's own details, missed-task dares via cron. Also: requests are limited to the DB pool size and time out after 12 s (503) because the Supabase pooler stalls when more queries queue than connections exist.

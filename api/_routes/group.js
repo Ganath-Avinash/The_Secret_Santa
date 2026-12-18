@@ -36,6 +36,7 @@ export default handler(async (req, res) => {
   const boughtIds = new Set(bought.map((b) => b.memberId));
   const participants = rows.filter((m) => m.status === 'joined' && m.isParticipant).length;
 
+  const [asg] = await sql`select bool_or(giver_id = ${user.id}) as giver, bool_or(receiver_id = ${user.id}) as receiver from assignments where group_id = ${id}`;
   const ready = group.status === 'open' ? await readiness(sql, id) : [];
   const lacking = ready.filter((p) => !isComplete(p.items));
   json(res, 200, {
@@ -46,6 +47,7 @@ export default handler(async (req, res) => {
       inviteCode: isOrganizer && group.kind === 'private' ? group.invite_code : null,
     },
     purchases: { count: bought.length },
+    sides: { santa: Boolean(asg?.giver), receiver: Boolean(asg?.receiver) },
     members: rows.map((m) => ({ ...m, isMe: m.id === me?.id, ...(isOrganizer ? { purchased: boughtIds.has(m.id) } : {}) })),
     me: { isOrganizer, isParticipant: Boolean(me?.is_participant) },
   });
