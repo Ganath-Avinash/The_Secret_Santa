@@ -1,7 +1,7 @@
-import { db } from '../_lib/db.js';
-import { allow, handler, json } from '../_lib/http.js';
-import { generateCode, hashCode, isEmail, normalizeEmail, OTP_MAX_REQUESTS, OTP_TTL_MS } from '../_lib/otp.js';
-import { otpEmail, sendMail } from '../_lib/mail.js';
+import { db } from '../../_lib/db.js';
+import { allow, handler, json } from '../../_lib/http.js';
+import { generateCode, hashCode, isEmail, normalizeEmail, OTP_MAX_REQUESTS, OTP_TTL_MS } from '../../_lib/otp.js';
+import { otpEmail, sendMail } from '../../_lib/mail.js';
 
 // Always answers { ok: true } for a valid email so the endpoint can't be used to learn who has an account.
 export default handler(async (req, res) => {

@@ -112,3 +112,4 @@ Group page, organizer: a *Draw names* card (readiness line, "Waiting on wishlist
 - 0.5.0 — Phase 3: groups, email invites + invite link, public budget pools, member management.
 - 0.6.0 — Phase 4: per-group wishlist (3 to 10 items, price at or under the group budget, optional link and note).
 - 0.7.0 — Phase 5: derangement draw (single shuffled ring, no self-draws), organizer-triggered, receiver-only access.
+- 0.7.1 — API consolidated into one catch-all function (`api/[...route].js` + `api/_lib/router.js`, handlers in `api/_routes/`) because Vercel's free plan allows only 12 functions. New endpoints go in `_routes/` and the router map.

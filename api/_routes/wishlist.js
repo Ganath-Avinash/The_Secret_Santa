@@ -1,7 +1,7 @@
-import { db } from './_lib/db.js';
-import { allow, handler, json } from './_lib/http.js';
-import { currentUser } from './_lib/session.js';
-import { hasErrors, isComplete, validateWishlist } from '../src/lib/wishlist.js';
+import { db } from '../_lib/db.js';
+import { allow, handler, json } from '../_lib/http.js';
+import { currentUser } from '../_lib/session.js';
+import { hasErrors, isComplete, validateWishlist } from '../../src/lib/wishlist.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 

@@ -1,7 +1,7 @@
-import { db } from './_lib/db.js';
-import { allow, handler, json } from './_lib/http.js';
-import { currentUser } from './_lib/session.js';
-import { ERROR_STATUS, joinAsParticipant, participantCount } from './_lib/groups.js';
+import { db } from '../_lib/db.js';
+import { allow, handler, json } from '../_lib/http.js';
+import { currentUser } from '../_lib/session.js';
+import { ERROR_STATUS, joinAsParticipant, participantCount } from '../_lib/groups.js';
 
 const validCode = (c) => /^[A-Za-z0-9]{6,32}$/.test(String(c || ''));
 

@@ -1,7 +1,7 @@
-import { db } from './_lib/db.js';
-import { allow, handler, json } from './_lib/http.js';
-import { validateProfilePatch } from './_lib/profile.js';
-import { currentUser } from './_lib/session.js';
+import { db } from '../_lib/db.js';
+import { allow, handler, json } from '../_lib/http.js';
+import { validateProfilePatch } from '../_lib/profile.js';
+import { currentUser } from '../_lib/session.js';
 
 export default handler(async (req, res) => {
   if (!allow(req, res, ['GET', 'PATCH'])) return;

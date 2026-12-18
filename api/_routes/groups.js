@@ -1,8 +1,8 @@
-import { db } from './_lib/db.js';
-import { allow, handler, json } from './_lib/http.js';
-import { currentUser } from './_lib/session.js';
-import { newInviteCode } from './_lib/groups.js';
-import { canOrganize, validateGroupInput, PRIVATE_MAX, PRIVATE_MIN } from '../src/lib/groups.js';
+import { db } from '../_lib/db.js';
+import { allow, handler, json } from '../_lib/http.js';
+import { currentUser } from '../_lib/session.js';
+import { newInviteCode } from '../_lib/groups.js';
+import { canOrganize, validateGroupInput, PRIVATE_MAX, PRIVATE_MIN } from '../../src/lib/groups.js';
 
 export default handler(async (req, res) => {
   if (!allow(req, res, ['GET', 'POST'])) return;

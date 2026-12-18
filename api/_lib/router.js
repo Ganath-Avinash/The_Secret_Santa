@@ -1,0 +1,26 @@
+import health from '../_routes/health.js';
+import me from '../_routes/me.js';
+import groups from '../_routes/groups.js';
+import group from '../_routes/group.js';
+import groupMembers from '../_routes/group-members.js';
+import join from '../_routes/join.js';
+import pools from '../_routes/pools.js';
+import wishlist from '../_routes/wishlist.js';
+import draw from '../_routes/draw.js';
+import receiver from '../_routes/receiver.js';
+import authRequest from '../_routes/auth/request.js';
+import authVerify from '../_routes/auth/verify.js';
+import authLogout from '../_routes/auth/logout.js';
+
+// Add every new endpoint here. Paths are relative to /api.
+export const routes = {
+  health, me, groups, group, 'group-members': groupMembers, join, pools, wishlist, draw, receiver,
+  'auth/request': authRequest, 'auth/verify': authVerify, 'auth/logout': authLogout,
+};
+
+export async function handleApi(req, res) {
+  const path = new URL(req.url, 'http://x').pathname.replace(/^\/api\/?/, '').replace(/\/$/, '');
+  const fn = Object.hasOwn(routes, path) ? routes[path] : null;
+  if (!fn) { res.statusCode = 404; res.setHeader('Content-Type', 'application/json'); return res.end('{"error":"not_found"}'); }
+  return fn(req, res);
+}
