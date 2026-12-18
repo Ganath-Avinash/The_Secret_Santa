@@ -1,6 +1,7 @@
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
+import { repairDropout } from '../_lib/repair.js';
 import { sendMail } from '../_lib/mail.js';
 import { parseEmails, MAX_INVITES_PER_REQUEST } from '../../src/lib/groups.js';
 
@@ -65,6 +66,12 @@ export default handler(async (req, res) => {
   const isSelf = member.user_id === user.id;
   if (!isOrganizer && !isSelf) return json(res, 404, { error: 'not_found' });
   if (member.is_organizer) return json(res, 400, { error: 'cannot_remove_organizer' });
+  if (group.status === 'running') {
+    if (!member.user_id) return json(res, 404, { error: 'not_found' });
+    const out = await repairDropout(sql, { groupId, userId: member.user_id });
+    if (out.error) return json(res, out.error === 'not_found' ? 404 : 409, { error: out.error });
+    return json(res, 200, { ok: true });
+  }
   if (group.status !== 'open') return json(res, 409, { error: 'group_closed' });
   await sql`update members set status = 'removed' where id = ${memberId}`;
   json(res, 200, { ok: true });

@@ -61,9 +61,16 @@ export default function GroupDetail() {
     } catch (x) { setNote({ ok: false, text: groupMsg(x) }); } finally { setBusy(''); }
   }
   async function remove(m, self) {
-    if (!window.confirm(self ? 'Leave this group?' : `Remove ${m.name || m.email} from the group?`)) return;
-    try { await api(`/group-members?groupId=${id}&memberId=${m.id}`, { method: 'DELETE' }); if (self) navigate('/group'); else await load(); }
-    catch (x) { setNote({ ok: false, text: groupMsg(x) }); }
+    if (!window.confirm(g.status === 'running' ? (self ? 'Leave now? Your Santa and your receiver will be re-matched quietly, and your gift progress is lost.' : `Remove ${m.name || m.email}? Their Santa and receiver will be re-matched quietly.`) : self ? 'Leave this group?' : `Remove ${m.name || m.email} from the group?`)) return;
+    setBusy('remove'); setNote({ ok: true, text: 'Updating the group…' });
+    try { await api(`/group-members?groupId=${id}&memberId=${m.id}`, { method: 'DELETE' }); setNote(null); if (self) navigate('/group'); else await load(); }
+    catch (x) { setNote({ ok: false, text: groupMsg(x) }); } finally { setBusy(''); }
+  }
+  async function cancelGroup() {
+    if (!window.confirm('Cancel this group for everyone? This can’t be undone.')) return;
+    setBusy('cancel'); setNote(null);
+    try { await api('/cancel', { method: 'POST', body: { groupId: id } }); await load(); }
+    catch (x) { setNote({ ok: false, text: groupMsg(x) }); } finally { setBusy(''); }
   }
   async function doPeek() {
     setBusy('peek'); setNote(null);
@@ -156,6 +163,14 @@ export default function GroupDetail() {
           </p>
         )}
 
+        {me.isOrganizer && g.kind === 'private' && ['open', 'drawn', 'running'].includes(g.status) && (
+          <div className="card panel">
+            <h2>Organizer tools</h2>
+            <p className="onb-sub">{g.status === 'running' ? 'If someone drops out, remove them and the ring is repaired quietly. If the whole thing has to stop, you can cancel it for everyone.' : 'You can cancel this group for everyone.'}</p>
+            <div className="onb-actions"><button className="btn btn-ghost" disabled={busy === 'cancel'} onClick={cancelGroup}>{busy === 'cancel' ? 'Cancelling…' : 'Cancel group'}</button></div>
+          </div>
+        )}
+
         {me.isOrganizer && g.kind === 'private' && open && (
           <div className="card panel">
             <h2>Draw names</h2>
@@ -195,8 +210,8 @@ export default function GroupDetail() {
                   {m.purchased && <span className="gtag gtag-org">Bought</span>}
                   {m.purchased && g.kind === 'private' && <a className="linkish" href={`/api/proof?groupId=${id}&memberId=${m.id}`} target="_blank" rel="noreferrer noopener">View proof</a>}
                 </span>
-                {open && !m.isOrganizer && (me.isOrganizer || m.isMe) && (
-                  <button className="linkish" onClick={() => remove(m, m.isMe)}>{m.isMe ? 'Leave' : 'Remove'}</button>
+                {(open || g.status === 'running') && !m.isOrganizer && m.status === 'joined' && (me.isOrganizer || m.isMe) && (
+                  <button className="linkish" disabled={busy === 'remove'} onClick={() => remove(m, m.isMe)}>{m.isMe ? 'Leave' : 'Remove'}</button>
                 )}
               </li>
             ))}
