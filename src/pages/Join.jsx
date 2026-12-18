@@ -18,7 +18,7 @@ export default function Join() {
 
   async function join() {
     setBusy(true); setError('');
-    try { const d = await api('/join', { method: 'POST', body: { code } }); navigate(`/group/${d.groupId}`); }
+    try { const d = await api('/join', { method: 'POST', body: { code } }); navigate(d.late ? `/wishlist?group=${d.groupId}` : `/group/${d.groupId}`); }
     catch (e) { setError(groupMsg(e)); setErrCode(e instanceof ApiError ? e.code : ''); setBusy(false); }
   }
 
@@ -33,13 +33,14 @@ export default function Join() {
             <h1>Join “{g.name}”</h1>
             <p className="onb-sub">{g.organizerName ? `${g.organizerName} invited you. ` : ''}Budget up to ₹{g.budget} per gift · {g.participants} {g.participants === 1 ? 'person has' : 'people have'} joined.</p>
             <div className="card panel">
+              {g.status === 'running' && <p className="onb-sub">The draw already happened, but the organizer lets people join late. You’ll be slipped in between two people and add your wishlist next.</p>}
               <ul className="ticks">
                 <li><Icon name="shield" /> Your Santa stays secret until everyone has said thanks.</li>
                 <li><Icon name="wallet" /> You’ll add 3 to 10 wishlist items under ₹{g.budget}.</li>
               </ul>
               {data.myStatus === 'joined'
                 ? <Link className="btn btn-primary" to={`/group/${g.id}`}>Open group <Icon name="arrow" /></Link>
-                : g.status !== 'open'
+                : g.status !== 'open' && !(g.status === 'running' && g.lateJoin)
                   ? <p className="auth-err" role="alert">{groupMsg({ code: 'group_closed' })}</p>
                   : <button className="btn btn-primary" disabled={busy} onClick={join}>{busy ? 'Joining…' : 'Join this group'} <Icon name="arrow" /></button>}
             </div>

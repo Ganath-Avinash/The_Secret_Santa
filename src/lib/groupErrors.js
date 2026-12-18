@@ -8,6 +8,10 @@ const MESSAGES = {
   not_found: 'We couldn’t find that group. Check the link and try again.',
   too_many_open_groups: 'You already have 10 open groups. Cancel one first.',
   no_valid_emails: 'No valid email addresses found.',
+  too_late: 'Everyone has already bought or received a gift, so there is nobody to slot you in beside. Ask the organizer to run another round.',
+  no_valid_draw: 'No draw is possible with the current rules. Remove a rule or two and try again.',
+  group_not_finished: 'The group has to finish before you can run it again.',
+  too_many_rules: 'That is plenty of rules for one group.',
   too_many_emails: 'Add up to 20 emails at a time.',
 };
 export const groupMsg = (e) => MESSAGES[e?.code] || 'Something went wrong. Please try again.';
