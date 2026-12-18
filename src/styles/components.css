@@ -495,3 +495,10 @@
 @media (prefers-reduced-motion: reduce) { .hero h1 .script { transition: none; } }
 
 @media (min-width: 900px) { .env-stage { padding-top: 140px; } }
+
+/* Contrast row: same width and rhythm as the palette cards above it */
+.pal-list { margin-bottom: 1.1rem; }
+.contrast { margin-top: 0; padding: .75rem 1rem; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--paper); justify-content: space-between; gap: .6rem 1rem; }
+.contrast > span { margin: 0; }
+.contrast .chip { min-width: 7.5rem; }
+.contrast-opts { display: flex; gap: .5rem; flex-wrap: wrap; }
