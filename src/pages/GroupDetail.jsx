@@ -16,9 +16,12 @@ export default function GroupDetail() {
   const [note, setNote] = useState(null); // { ok, text }
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState('');
+  const [target, setTarget] = useState(null);
 
   const load = useCallback(() => api(`/group?id=${id}`).then(setData).catch(() => setMissing(true)), [id]);
   useEffect(() => { load(); }, [load]);
+  const drawn = data && data.group.status !== 'open' && data.group.status !== 'cancelled' && data.me.isParticipant;
+  useEffect(() => { if (drawn) api(`/receiver?groupId=${id}`).then(setTarget).catch(() => setTarget(null)); }, [drawn, id]);
 
   if (missing) return <section className="onb"><div className="onb-in onb-narrow"><h1>Group not found</h1><p className="onb-sub">It may have been cancelled, or you aren’t a member.</p><Link className="btn btn-primary" to="/group">Back to my groups</Link></div></section>;
   if (!data) return <p className="auth-loading" role="status">Loading…</p>;
@@ -46,6 +49,15 @@ export default function GroupDetail() {
     try { await api(`/group-members?groupId=${id}&memberId=${m.id}`, { method: 'DELETE' }); if (self) navigate('/group'); else await load(); }
     catch (x) { setNote({ ok: false, text: groupMsg(x) }); }
   }
+  async function draw() {
+    if (!window.confirm('Draw names now? Nobody can join or leave afterwards, and this can’t be undone.')) return;
+    setBusy('draw'); setNote(null);
+    try { await api('/draw', { method: 'POST', body: { groupId: id } }); await load(); }
+    catch (x) {
+      const text = x.code === 'wishlists_incomplete' ? 'Waiting on wishlists from: ' + (x.data?.names || []).join(', ') : x.code === 'not_enough_members' ? 'Not enough members yet.' : groupMsg(x);
+      setNote({ ok: false, text });
+    } finally { setBusy(''); }
+  }
   async function cancel() {
     if (!window.confirm('Cancel this group? This can’t be undone.')) return;
     try { await api(`/group?id=${id}`, { method: 'DELETE' }); navigate('/group'); } catch (x) { setNote({ ok: false, text: groupMsg(x) }); }
@@ -68,13 +80,35 @@ export default function GroupDetail() {
           </div>
         </div>
 
+        {drawn && target && (
+          <div className="card panel reveal">
+            <span className="pill">You are the Secret Santa for</span>
+            <h2 className="reveal-name">{target.receiver.name}</h2>
+            <p className="onb-sub">Their wishlist (each under ₹{g.budget}). Keep it quiet: they don’t know it’s you.</p>
+            <ul className="mlist">
+              {target.items.map((i) => (
+                <li key={i.id}><div className="m-who"><strong>{i.title}</strong><span>{i.note || ''}</span></div>
+                  <span className="gtag">₹{i.price}</span>{i.url && <a className="linkish" href={i.url} target="_blank" rel="noreferrer noopener">Open link</a>}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {open && me.isParticipant && <div><Link className="btn btn-ghost" to={`/wishlist?group=${id}`}>Edit my wishlist</Link></div>}
 
         {open && (
           <p className={'status-note' + (enough ? ' is-ok' : '')} role="status">
-            {enough ? `You have enough people (${g.minSize} needed) for the draw. The draw arrives in the next update.` : `Waiting for members: at least ${g.minSize} participants are needed before the draw.`}
+            {enough ? `You have enough people (${g.minSize} needed) for the draw.` : `Waiting for members: at least ${g.minSize} participants are needed before the draw.`}
             {g.kind === 'public' && g.fillDeadline && ` This group is drawn at ${g.maxSize} people, or after ${new Date(g.fillDeadline).toLocaleString()} if it has ${g.minSize} or more.`}
           </p>
+        )}
+
+        {me.isOrganizer && g.kind === 'private' && open && (
+          <div className="card panel">
+            <h2>Draw names</h2>
+            <p className="onb-sub">{data.readiness.lacking === 0 && enough ? 'Everyone has a complete wishlist. You can draw now.' : !enough ? `Need at least ${g.minSize} participants first.` : `Waiting on wishlists from: ${data.readiness.names.join(', ')}`}</p>
+            <div className="onb-actions"><button className="btn btn-primary" disabled={busy === 'draw' || !enough || data.readiness.lacking > 0} onClick={draw}>{busy === 'draw' ? 'Drawing…' : 'Draw names'} <Icon name="shuffle" /></button></div>
+          </div>
         )}
 
         {me.isOrganizer && g.kind === 'private' && open && (

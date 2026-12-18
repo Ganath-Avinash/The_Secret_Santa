@@ -1,7 +1,7 @@
-import { db } from '../_lib/db.js';
-import { allow, handler, json } from '../_lib/http.js';
-import { codeMatches, isCode, isEmail, normalizeEmail, OTP_MAX_ATTEMPTS } from '../_lib/otp.js';
-import { startSession } from '../_lib/session.js';
+import { db } from '../../_lib/db.js';
+import { allow, handler, json } from '../../_lib/http.js';
+import { codeMatches, isCode, isEmail, normalizeEmail, OTP_MAX_ATTEMPTS } from '../../_lib/otp.js';
+import { startSession } from '../../_lib/session.js';
 
 export default handler(async (req, res) => {
   if (!allow(req, res, ['POST'])) return;

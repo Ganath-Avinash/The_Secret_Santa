@@ -1,8 +1,8 @@
-import { db } from './_lib/db.js';
-import { allow, handler, json } from './_lib/http.js';
-import { currentUser } from './_lib/session.js';
-import { sendMail } from './_lib/mail.js';
-import { parseEmails, MAX_INVITES_PER_REQUEST } from '../src/lib/groups.js';
+import { db } from '../_lib/db.js';
+import { allow, handler, json } from '../_lib/http.js';
+import { currentUser } from '../_lib/session.js';
+import { sendMail } from '../_lib/mail.js';
+import { parseEmails, MAX_INVITES_PER_REQUEST } from '../../src/lib/groups.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

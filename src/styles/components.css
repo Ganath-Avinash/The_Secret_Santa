@@ -327,3 +327,7 @@
 .wish-head { display: flex; justify-content: space-between; align-items: center; }
 .field-err { color: #8a2d16; font-size: .82rem; }
 .field input[aria-invalid="true"] { border-color: #c4553a; }
+
+/* Draw reveal (Phase 5) */
+.reveal { text-align: left; border-color: var(--brand); }
+.reveal-name { font-size: clamp(1.8rem, 5vw, 2.6rem) !important; color: var(--brand); }
