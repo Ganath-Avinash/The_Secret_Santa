@@ -3,7 +3,9 @@ import { validateGroupInput, parseEmails, codeFromInput, canOrganize, canPartici
 
 describe('groups rules', () => {
   it('validates name and budget', () => {
-    expect(validateGroupInput({ name: ' Office ', budget: '500' }).value).toEqual({ name: 'Office', budget: 500 });
+    expect(validateGroupInput({ name: ' Office ', budget: '500' }).value).toEqual({ name: 'Office', budget: 500, description: null });
+    expect(validateGroupInput({ name: 'Office', budget: 500, description: ' Party on 24 Dec ' }).value.description).toBe('Party on 24 Dec');
+    expect(validateGroupInput({ name: 'Office', budget: 500, description: 'x'.repeat(301) }).errors.description).toBeTruthy();
     expect(validateGroupInput({ name: 'x', budget: 500 }).errors.name).toBeTruthy();
     expect(validateGroupInput({ name: 'Office', budget: 10 }).errors.budget).toBeTruthy();
     expect(validateGroupInput({ name: 'Office', budget: 99999 }).errors.budget).toBeTruthy();

@@ -1,4 +1,6 @@
-# The Secret Santa on AWS: plan, service choices, and account setup
+# The Secret Santa on AWS: account walkthrough and phases
+
+The architecture, diagram and service justifications live in `docs/aws-architecture.md` (audit thread). This file is the account walkthrough for Luna and the phase list. Where the two differ, `aws-architecture.md` wins (for example: no customer-managed KMS key and no WAF, to stay near $0).
 
 Status: draft v1 (Phase 14). Region for everything: **ap-south-1 (Mumbai)**. Pick one region and never mix.
 
@@ -29,7 +31,6 @@ Lambda (Node.js 22, one function per route group, same router code we already ha
    |-- DynamoDB (users, groups, members, assignments, wishlists, messages, notifications)
    |-- S3 private bucket (proof-of-purchase images, presigned URLs only)
    |-- SES (OTP, invite, reminder, reveal emails)
-   |-- KMS (encrypts the tables and bucket with our own key)
 
 EventBridge Scheduler --> Lambda (deadline checks, wishlist reminders, task expiry)
 CloudWatch Logs + Alarms (errors, throttles, cost) ; AWS Budgets (cost cap)
@@ -46,7 +47,6 @@ All of it created by AWS CDK (infrastructure as code, one command to deploy or d
 | **S3 (private)** | Proof-of-purchase images | Block Public Access on, access only through short-lived presigned URLs created after Lambda checks who is asking |
 | **SES** | Sends OTP, invite, reminder, reveal emails | Cheap and in-account, replaces Resend. Starts in sandbox: verify our own emails, request production access early |
 | **EventBridge Scheduler** | Fires deadlines, reminders, task expiry | Replaces Vercel Cron, runs even when no one is using the site, retries on failure |
-| **KMS** | Encrypts DynamoDB and S3 with our key | Lets us say "pairings are encrypted at rest with a key only the draw role may use" |
 | **IAM (least privilege)** | One role per Lambda | The reveal and draw roles are the only ones allowed to read the assignments table. This is the technical backbone of the privacy claim |
 | **CloudWatch + Budgets** | Logs, alarms, spend cap | Proves it works, catches errors, protects the free tier |
 | **CDK** | Defines all of the above in code | Repeatable, reviewable, and judges can read it. One command tears it all down |
@@ -107,3 +107,21 @@ Console, Amazon SES, Identities, Create identity, Email address, click the link 
 Why: SES refuses to send from unverified senders, and the production request can take a day.
 
 **Step 8. Student account note.** The Skill Builder student account is for learning labs and credits and cannot host our app. We deploy in the free AWS account. If the hackathon gives credits through Skill Builder or a promo code, add them under Billing, Credits.
+
+## 5. Deploy the infrastructure (Phase 15), after Step 6
+
+The code is in `infra/`. It defines every service as CDK code; nothing is created until you deploy.
+
+```powershell
+cd infra
+npm install
+npm test
+npx cdk synth
+npx cdk deploy --profile santa -c senderEmail=YOUR_EMAIL -c alertEmail=YOUR_EMAIL
+```
+- `npm test` checks the privacy rules in the template (only the draw function can write pairings, bucket is private, every route except health needs a token, no WAF or paid KMS).
+- `cdk synth` turns the code into a CloudFormation template (a plan) with no cost.
+- `cdk deploy` creates it for real in ap-south-1. It prints the API URL, user pool id, client id and table names.
+- `npx cdk destroy --profile santa` removes everything again.
+
+The three Lambda functions are placeholders that answer `{ok: true}`. Phase 16 swaps in the real handlers.

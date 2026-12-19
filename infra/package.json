@@ -1,0 +1,22 @@
+{
+  "name": "secret-santa-infra",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "AWS CDK definition of The Secret Santa (Phase 15)",
+  "scripts": {
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy",
+    "destroy": "cdk destroy",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.1151.0",
+    "vitest": "^5.1.2"
+  }
+}

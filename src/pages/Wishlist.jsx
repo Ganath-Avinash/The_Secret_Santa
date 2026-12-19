@@ -30,11 +30,13 @@ function Editor({ groupId }) {
   const [errs, setErrs] = useState([]);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [about, setAbout] = useState('');
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     api(`/wishlist?groupId=${groupId}`).then((d) => {
       setData(d);
+      setAbout(d.about || '');
       setRows(d.items.length ? d.items.map((i) => ({ title: i.title, url: i.url || '', price: String(i.price), note: i.note || '' })) : [blank(), blank(), blank()]);
     }).catch(() => setMissing(true));
   }, [groupId]);
@@ -52,7 +54,7 @@ function Editor({ groupId }) {
     if (hasErrors(v)) { setErrs(v.errors); setMsg({ ok: false, text: v.list || 'Fix the highlighted items.' }); return; }
     setErrs([]); setBusy(true);
     try {
-      const d = await api('/wishlist', { method: 'PUT', body: { groupId, items: filled } });
+      const d = await api('/wishlist', { method: 'PUT', body: { groupId, items: filled, about } });
       setData(d);
       setRows(d.items.map((i) => ({ title: i.title, url: i.url || '', price: String(i.price), note: i.note || '' })));
       setMsg(d.complete ? { ok: true, text: 'Saved. Your wishlist is complete.' } : { ok: true, text: `Saved. Add at least ${WISH_MIN} items to complete it (${d.items.length} so far).` });
@@ -87,6 +89,9 @@ function Editor({ groupId }) {
             <div className="field"><label htmlFor={`n${i}`}>Note (optional)</label><input id={`n${i}`} value={r.note} maxLength={200} placeholder="Size, colour, why you like it" onChange={(e) => set(i, 'note', e.target.value)} /></div>
           </div>
         ))}
+        <div className="card panel"><div className="field"><label htmlFor="about">About me (optional)</label>
+          <textarea id="about" rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} placeholder="Interests, sizes, favourite colours, allergies, things you do not want" />
+          <span className="hint">Only your Secret Santa sees this, when they peek.</span></div></div>
         {rows.length < WISH_MAX && <button type="button" className="btn btn-ghost" onClick={() => setRows((x) => [...x, blank()])}>Add another item</button>}
         {msg && <p className={msg.ok ? 'ok-note' : 'auth-err'} role="status">{msg.text}</p>}
         <div className="onb-actions"><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save wishlist'} <Icon name="arrow" /></button></div>

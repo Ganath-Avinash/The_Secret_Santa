@@ -31,6 +31,7 @@ export default function Join() {
         {g && (
           <>
             <h1>Join “{g.name}”</h1>
+            {g.description && <p className="onb-sub">{g.description}</p>}
             <p className="onb-sub">{g.organizerName ? `${g.organizerName} invited you. ` : ''}Budget up to ₹{g.budget} per gift · {g.participants} {g.participants === 1 ? 'person has' : 'people have'} joined.</p>
             <div className="card panel">
               {g.status === 'running' && <p className="onb-sub">The draw already happened, but the organizer lets people join late. You’ll be slipped in between two people and add your wishlist next.</p>}

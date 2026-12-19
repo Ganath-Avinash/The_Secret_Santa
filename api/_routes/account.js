@@ -33,7 +33,11 @@ export default handler(async (req, res) => {
   // Leave running groups the quiet way so nobody is left with a broken match.
   const running = await sql`select g.id from members m join groups g on g.id = m.group_id
     where m.user_id = ${user.id} and m.status = 'joined' and m.is_participant and g.status = 'running'`;
-  for (const g of running) await repairDropout(sql, { groupId: g.id, userId: user.id });
+  for (const g of running) {
+    const r = await repairDropout(sql, { groupId: g.id, userId: user.id });
+    // No valid re-pairing exists: keep the account (and that group's draw) intact rather than break it.
+    if (r.error === 'repair_impossible') return json(res, 409, { error: 'repair_impossible' });
+  }
 
   await sql.begin(async (tx) => {
     // Threads where you were the receiver belong to your Santa's assignment, which is about to be removed with you.

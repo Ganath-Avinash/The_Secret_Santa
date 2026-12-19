@@ -12,13 +12,15 @@ export { BUDGET_TIERS };
 export const canOrganize = (role) => role === 'O' || role === 'OP';
 export const canParticipate = (role) => role === 'OP' || role === 'P';
 
-export function validateGroupInput({ name, budget } = {}) {
+export function validateGroupInput({ name, budget, description } = {}) {
   const errors = {};
   const n = String(name ?? '').trim();
   if (n.length < 2 || n.length > 60) errors.name = 'Give the group a name (2 to 60 characters).';
   const b = Number(budget);
   if (!Number.isInteger(b) || b < 50 || b > 50000) errors.budget = 'Budget must be a whole number between ₹50 and ₹50,000.';
-  return Object.keys(errors).length ? { errors } : { value: { name: n, budget: b } };
+  const d = String(description ?? '').trim();
+  if (d.length > 300) errors.description = 'Keep the description under 300 characters.';
+  return Object.keys(errors).length ? { errors } : { value: { name: n, budget: b, description: d || null } };
 }
 
 const EMAIL_RE = /^[^\s@,;]{1,64}@[^\s@,;]+\.[^\s@,;]{2,}$/;

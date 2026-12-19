@@ -14,7 +14,7 @@ export default handler(async (req, res) => {
   if (!isUuid(id)) return json(res, 400, { error: 'invalid_id' });
   const sql = db();
 
-  const [group] = await sql`select id, name, kind, budget, status, organizer_id, invite_code, min_size, max_size, fill_deadline, starts_at, wishlist_visibility, late_join, previous_group_id from groups where id = ${id}`;
+  const [group] = await sql`select id, name, description, kind, budget, status, organizer_id, invite_code, min_size, max_size, fill_deadline, starts_at, wishlist_visibility, late_join, previous_group_id from groups where id = ${id}`;
   const [me] = group ? await sql`select id, is_organizer, is_participant, joined_at from members where group_id = ${id} and user_id = ${user.id} and status = 'joined'` : [];
   const isOrganizer = Boolean(group && group.organizer_id === user.id);
   // One 404 for "doesn't exist" and "not yours", so ids can't be probed.
@@ -42,7 +42,7 @@ export default handler(async (req, res) => {
   json(res, 200, {
     readiness: { total: ready.length, lacking: lacking.length, names: isOrganizer ? lacking.map((p) => p.name) : [], meComplete: ready.some((p) => p.userId === user.id && isComplete(p.items)) },
     group: {
-      id: group.id, name: group.name, kind: group.kind, budget: group.budget, status: group.status,
+      id: group.id, name: group.name, description: group.description, kind: group.kind, budget: group.budget, status: group.status,
       startsAt: group.starts_at, minSize: group.min_size, maxSize: group.max_size, fillDeadline: group.fill_deadline, participants,
       inviteCode: isOrganizer && group.kind === 'private' ? group.invite_code : null,
       wishlistVisibility: group.wishlist_visibility, lateJoin: group.late_join, hasPrevious: Boolean(group.previous_group_id),

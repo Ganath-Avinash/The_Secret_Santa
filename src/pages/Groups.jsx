@@ -34,6 +34,7 @@ export default function Groups() {
   const [tiers, setTiers] = useState([]);
   const [name, setName] = useState('');
   const [budget, setBudget] = useState('500');
+  const [description, setDescription] = useState('');
   const [link, setLink] = useState('');
   const [err, setErr] = useState({});
   const [busy, setBusy] = useState('');
@@ -48,7 +49,7 @@ export default function Groups() {
 
   async function create(e) {
     e.preventDefault(); setErr({}); setBusy('create');
-    try { const d = await api('/groups', { method: 'POST', body: { name, budget: Number(budget) } }); navigate(`/group/${d.group.id}`); }
+    try { const d = await api('/groups', { method: 'POST', body: { name, budget: Number(budget), description } }); navigate(`/group/${d.group.id}`); }
     catch (x) { fail('create', x); setBusy(''); }
   }
   async function joinPool(tier) {
@@ -90,6 +91,8 @@ export default function Groups() {
                 <input id="gname" value={name} onChange={(e) => setName(e.target.value)} placeholder="Office Secret Santa" maxLength={60} /></div>
               <div className="field"><label htmlFor="gbudget">Budget per gift (₹)</label>
                 <input id="gbudget" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ''))} /></div>
+              <div className="field"><label htmlFor="gdesc">Description (optional)</label>
+                <textarea id="gdesc" rows={2} value={description} maxLength={300} onChange={(e) => setDescription(e.target.value)} placeholder="Office party on 24 Dec, gifts at the pantry" /></div>
             </div>
             <div className="chips" aria-label="Suggested budgets">
               {BUDGET_TIERS.map((t) => <button key={t} type="button" className={'chip' + (String(t) === budget ? ' is-on' : '')} onClick={() => setBudget(String(t))}>₹{t.toLocaleString('en-IN')}</button>)}
