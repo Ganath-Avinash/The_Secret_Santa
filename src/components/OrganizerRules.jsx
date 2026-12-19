@@ -48,7 +48,7 @@ export default function OrganizerRules({ group, members, exclusions, onChange })
               <select id="exa" value={a} onChange={(e) => setA(e.target.value)}><option value="">Choose…</option>{players.map((m) => <option key={m.id} value={m.id} disabled={m.id === b}>{m.name || m.email}</option>)}</select></div>
             <div className="field"><label htmlFor="exb">Second person</label>
               <select id="exb" value={b} onChange={(e) => setB(e.target.value)}><option value="">Choose…</option>{players.map((m) => <option key={m.id} value={m.id} disabled={m.id === a}>{m.name || m.email}</option>)}</select></div>
-            <button className="btn btn-ghost btn-sm" disabled={busy || !a || !b}>Add rule</button>
+            <button className="btn btn-ghost btn-sm" disabled={busy || !a || !b} aria-busy={busy}>{busy ? <><span className="spinner" aria-hidden="true" /> Adding…</> : 'Add rule'}</button>
           </form>
         </div>
       )}
