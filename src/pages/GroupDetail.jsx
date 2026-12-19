@@ -218,7 +218,7 @@ export default function GroupDetail() {
           <div className="card panel">
             <h2>Draw names</h2>
             <p className="onb-sub">{data.readiness.lacking === 0 && enough ? 'Everyone has a complete wishlist. You can draw now.' : !enough ? `Need at least ${g.minSize} participants first.` : `Waiting on wishlists from: ${data.readiness.names.join(', ')}`}</p>
-            <div className="onb-actions"><button className="btn btn-primary" disabled={busy === 'draw' || !enough || data.readiness.lacking > 0} onClick={draw}>{busy === 'draw' ? 'Drawing…' : 'Draw names'} <Icon name="shuffle" /></button></div>
+            <div className="onb-actions"><button className="btn btn-primary" disabled={busy === 'draw' || !enough || data.readiness.lacking > 0} onClick={draw} aria-busy={busy === 'draw'}>{busy === 'draw' ? <><span className="spinner" aria-hidden="true" /> Drawing…</> : <>Draw names <Icon name="shuffle" /></>}</button></div>
             {drawErr && <p className="auth-err" role="alert">{drawErr}</p>}
           </div>
         )}
