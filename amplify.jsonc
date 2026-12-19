@@ -1,0 +1,7 @@
+{
+  // Amplify Gen 3 hosting config. spa_fallback makes page refreshes and shared links such as /join/abc work:
+  // any path without a file extension that is not a built file gets /index.html with status 200.
+  "name": "the-secret-santa",
+  "deploy": { "install": "npm ci", "build": "npm run build", "output_directory": "dist" },
+  "spa_fallback": "/index.html"
+}
