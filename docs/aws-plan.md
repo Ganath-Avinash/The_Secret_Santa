@@ -30,7 +30,7 @@ API Gateway (HTTP API)  -- JWT authorizer checks the Cognito token before any co
 Lambda (Node.js 22, one function per route group, same router code we already have)
    |-- DynamoDB (users, groups, members, assignments, wishlists, messages, notifications)
    |-- S3 private bucket (proof-of-purchase images, presigned URLs only)
-   |-- SES (OTP, invite, reminder, reveal emails)
+   |-- Resend (sign-in code, invite, reminder, reveal emails; key in SSM)
 
 EventBridge Scheduler --> Lambda (deadline checks, wishlist reminders, task expiry)
 CloudWatch Logs + Alarms (errors, throttles, cost) ; AWS Budgets (cost cap)
@@ -45,7 +45,7 @@ All of it created by AWS CDK (infrastructure as code, one command to deploy or d
 | **Lambda** | Runs the draw, repair, reveal, and all routes | Pay per call, scales to zero, and our current Vercel handlers port with a thin adapter. Also gives one controlled place where the privacy rules run |
 | **DynamoDB** | All app data (your decision on the card) | Serverless, pay per request, free tier is generous. Transactions let the draw write all assignments atomically (all or nothing). Strong consistent reads where privacy matters |
 | **S3 (private)** | Proof-of-purchase images | Block Public Access on, access only through short-lived presigned URLs created after Lambda checks who is asking |
-| **SES** | Sends OTP, invite, reminder, reveal emails | Cheap and in-account, replaces Resend. Starts in sandbox: verify our own emails, request production access early |
+| **Resend** | Sends sign-in code, invite, reminder, reveal emails | Domain already verified, no sandbox wait. Decided later than the first draft: SES is not used |
 | **EventBridge Scheduler** | Fires deadlines, reminders, task expiry | Replaces Vercel Cron, runs even when no one is using the site, retries on failure |
 | **IAM (least privilege)** | One role per Lambda | The reveal and draw roles are the only ones allowed to read the assignments table. This is the technical backbone of the privacy claim |
 | **CloudWatch + Budgets** | Logs, alarms, spend cap | Proves it works, catches errors, protects the free tier |
@@ -57,7 +57,7 @@ All of it created by AWS CDK (infrastructure as code, one command to deploy or d
 |---|---|---|
 | 13 | Finish and merge the current stack, tests green | `npm run verify` passes on main |
 | 14 | This document, plus AWS account safely set up (MFA, budget alert, CLI, SSO login) | `aws sts get-caller-identity` works, budget alert exists |
-| 15 | CDK project: Cognito, DynamoDB, S3, KMS, API Gateway, Lambda shell, SES identity, Scheduler | `cdk deploy` succeeds, `/health` answers from AWS |
+| 15 | CDK project: Cognito, DynamoDB, S3, KMS, API Gateway, Lambda shell, Scheduler | `cdk deploy` succeeds, `/health` answers from AWS |
 | 16 | Port routes and draw logic to Lambda and DynamoDB behind one data-layer module | Every existing feature works against DynamoDB locally and in AWS |
 | 17 | Prove the hard part with the tests in section 1 | Property tests and leak tests all pass |
 | 18 | Deploy frontend to Amplify, end-to-end test on the live URL, demo script, justification doc, architecture diagram | Live URL walks through all roles end to end |
@@ -102,9 +102,7 @@ cdk bootstrap --profile santa
 ```
 Why: bootstrap creates one small storage bucket and roles CDK needs to deploy for us.
 
-**Step 7. Verify the sender email in SES (start early).**
-Console, Amazon SES, Identities, Create identity, Email address, click the link in the email. Also verify any teammate or judge email you want to send to, because new accounts are in "sandbox" and can only email verified addresses. Request production access (Account dashboard) once the app is deployed.
-Why: SES refuses to send from unverified senders, and the production request can take a day.
+**Step 7. (Replaced) Email goes through Resend, so there is nothing to verify in SES.** Skip to step 8. The old SES instructions were removed on purpose; see `docs/deploy-runbook.md` for the Resend key.
 
 **Step 8. Student account note.** The Skill Builder student account is for learning labs and credits and cannot host our app. We deploy in the free AWS account. If the hackathon gives credits through Skill Builder or a promo code, add them under Billing, Credits.
 
@@ -117,7 +115,7 @@ cd infra
 npm install
 npm test
 npx cdk synth
-npx cdk deploy --profile santa -c senderEmail=YOUR_EMAIL -c alertEmail=YOUR_EMAIL
+npx cdk deploy --profile santa -c alertEmail=YOUR_EMAIL
 ```
 - `npm test` checks the privacy rules in the template (only the draw function can write pairings, bucket is private, every route except health needs a token, no WAF or paid KMS).
 - `cdk synth` turns the code into a CloudFormation template (a plan) with no cost.

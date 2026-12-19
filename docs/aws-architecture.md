@@ -24,9 +24,10 @@ flowchart TB
     eb[EventBridge Scheduler\nreminders, 7-day timeline, task expiry] --> sched[Lambda: scheduler]
     sched --> core
     sched --> pair
-    api --> ses[SES\ninvites, reminders, reveal]
-    draw --> ses
-    sched --> ses
+    api --> mail[Resend\ninvites, reminders, reveal]
+    draw --> mail
+    sched --> mail
+    auth[Cognito sign-in Lambdas] --> mail
     api & draw & sched -.logs and traces.-> cw[CloudWatch Logs + X-Ray]
     bud[AWS Budgets alert] -.-> user
   end
@@ -40,14 +41,14 @@ Request path: browser to API Gateway (token checked before any code runs) to a L
 |---|---|---|
 | **Amplify Hosting** | Serves the React build, deploys from GitHub on every push | No server to run; per-branch previews; the hackathon's suggested host. Alternative (S3 + CloudFront by hand) is the same thing with more setup. |
 | **CloudFront** | CDN and HTTPS in front of the site (Amplify includes it) and receipt/card images | Fast and cheap; keeps S3 private (no public bucket). |
-| **Cognito User Pool** | Sign-up, email-code login, token issue, brute-force protection | We stop maintaining our own code-hashing and session logic (security-audit items 2 and 3 become AWS's job). API Gateway verifies its tokens before our code runs. |
+| **Cognito User Pool** | Sign-up, email-code login (custom auth challenge Lambdas, code mailed through Resend), token issue, brute-force protection | We stop maintaining our own code-hashing and session logic (security-audit items 2 and 3 become AWS's job). API Gateway verifies its tokens before our code runs. |
 | **API Gateway (HTTP API)** | Public front door for `/api/*`, JWT authorizer, throttling | Bad or unauthenticated requests cost nothing and never reach Lambda; throttling replaces our in-memory rate limiter (S10) without paying for WAF. |
 | **Lambda (3 functions)** | `api` (everyday routes), `draw-repair-reveal` (the secret logic), `scheduler` (timed jobs) | Pay per call and scale to zero. Splitting means only one function ever has permission to read pairings, so the privacy rule is enforced by IAM, not just by code. |
 | **DynamoDB, `santa` table** | Users, groups, members, exclusions, wishlists, gift prefs, chat, tasks, notifications | Serverless and pay per request; our access is always "by group" or "by user", which suits key-based lookups. (Postgres/Aurora would cost money and need a VPC.) |
 | **DynamoDB, `pairings` table** | Who gives to whom | A separate table lets IAM say "only these roles can read it". A leak needs both a code bug and a policy bug. |
 | **DynamoDB, `audit` table** | Append-only record of draws, removals, repairs, setting changes (never contains pairings) | Satisfies S12 and F48; keeps history away from the data players can touch. |
 | **S3 (private bucket)** | Receipt photos and re-hosted product-card images | Block Public Access on, access only through short-lived presigned URLs created after the Lambda checks who is asking; images stop living in the database. |
-| **SES** | Invites, wishlist and buy reminders, reveal mail | Replaces Resend, stays inside the account. Starts in sandbox (verified addresses only), so ask for production access on day one. |
+| **Resend** (outside AWS) | Sign-in codes, invites, wishlist and buy reminders, reveal mail | Domain `ganathavinash.site` is already verified there, so there is no SES sandbox or production-access wait. The API key sits in SSM Parameter Store and only the Lambdas that send mail may read it. Cognito sends no email itself: three small Lambdas (define, create, verify auth challenge) make and check the 6-digit code. |
 | **EventBridge Scheduler** | Daily and timed jobs: day-4 reminders, wishlist nudges, task expiry, 14-day reveal | Replaces Vercel cron; runs without any traffic and retries on failure. |
 | **CloudWatch Logs + X-Ray** | Logs, alarms and request traces | Proof the draw ran and where time went. Logs never contain pairings (tested in Phase 17). |
 | **IAM (least privilege)** | One role per Lambda | `api` role: no read on `pairings` except a conditioned get for the caller's own giver key. `draw-repair-reveal`: full pairings access. `scheduler`: limited. |
@@ -79,4 +80,4 @@ Routes keep their current logic; only the data layer changes. A single module `d
 
 ## 6. Your account steps (Phase 14)
 
-Follow `docs/aws-plan.md` section 4 (MFA, budget alert, IAM Identity Center, AWS CLI, `aws configure sso`, `cdk bootstrap`, SES sender verification). **Ask for SES production access as soon as the sender is verified.**
+Follow `docs/aws-plan.md` section 4 (MFA, budget alert, IAM Identity Center, AWS CLI, `aws configure sso`, `cdk bootstrap`, Resend key in SSM).

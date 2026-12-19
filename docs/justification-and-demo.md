@@ -24,7 +24,7 @@ A Secret Santa app has one secret that must never leak: **who gives to whom**. T
 ## Why each service (one line each)
 
 - **Amplify Hosting**: serves the React site on a CDN with HTTPS and deploys from GitHub; no server to run.
-- **Cognito**: sign-up, email-code sign-in, tokens and attempt limits are AWS's job, so we do not hand-roll security-sensitive code.
+- **Cognito**: sign-up, tokens and attempt limits are AWS's job; the emailed code is made and checked by three small Lambdas and sent through Resend, so we do not hand-roll security-sensitive code.
 - **API Gateway (HTTP API)**: the front door that checks tokens before code runs and throttles abuse, cheaper than REST API.
 - **Lambda (3 functions)**: pay per call, scales to zero; splitting by function is what lets IAM enforce the privacy rule.
 - **DynamoDB (3 tables)**: serverless, pay per request, transactions for the atomic draw; separate tables so IAM can wall off pairings.

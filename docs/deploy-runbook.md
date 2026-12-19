@@ -9,7 +9,7 @@ cd infra
 npm install
 npm test
 npx cdk synth
-npx cdk deploy --profile santa -c senderEmail=YOU@EXAMPLE.COM -c alertEmail=YOU@EXAMPLE.COM -c siteOrigin=https://YOUR-AMPLIFY-URL
+npx cdk deploy --profile santa -c alertEmail=YOU@EXAMPLE.COM -c siteOrigin=https://YOUR-AMPLIFY-URL
 ```
 - Why `synth` first: it builds the CloudFormation template and the Lambda bundles without creating anything, so mistakes cost nothing.
 - Why `siteOrigin`: API Gateway and the S3 bucket only accept browser calls from your site's address (CORS). Before the site exists use `http://localhost:5173`, then redeploy with the real address.
@@ -38,7 +38,7 @@ npx cdk deploy --profile santa -c senderEmail=YOU@EXAMPLE.COM -c alertEmail=YOU@
 5. Save and deploy. Copy the `https://<branch>.<id>.amplifyapp.com` address, then rerun the CDK deploy from step A with that as `siteOrigin`.
 
 ## C. Check it end to end on the live URL
-Sign up with an email code, create a group, join with a second email, add wishlists, draw, open "my receiver", remove a person (repair), reveal. Use verified SES addresses until production access is granted.
+Sign up with an email code (it arrives from Resend, not Cognito), create a group, join with a second email, add wishlists, draw, open "my receiver", remove a person (repair), reveal.
 
 ## D. Tear down (stops all cost)
 ```powershell
