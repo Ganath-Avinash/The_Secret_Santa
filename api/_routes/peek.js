@@ -19,10 +19,11 @@ export default handler(async (req, res) => {
     where a.group_id = ${groupId} and a.giver_id = ${user.id}`;
   if (!a || a.status !== 'running') return json(res, 404, { error: 'not_found' });
   const items = await sql`select id, title, url, price, note from wishlist_items where group_id = ${groupId} and user_id = ${a.receiver_id} order by position`;
+  const [pref] = await sql`select about from gift_prefs where group_id = ${groupId} and user_id = ${a.receiver_id}`;
   const [recent] = await sql`select 1 from notifications where user_id = ${a.receiver_id} and group_id = ${groupId} and kind = 'peek' and created_at > now() - interval '10 minutes'`;
   if (!recent) {
     await notify(sql, { userId: a.receiver_id, groupId, kind: 'peek', title: 'Someone peeked at your wishlist',
       body: `Your Secret Santa in ${a.name} just looked at your wishlist for ${PEEK_SECONDS} seconds. Who could it be?` });
   }
-  json(res, 200, { items, seconds: PEEK_SECONDS });
+  json(res, 200, { items, about: pref?.about ?? '', seconds: PEEK_SECONDS });
 });

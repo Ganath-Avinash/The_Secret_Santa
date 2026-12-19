@@ -9,6 +9,7 @@ export default function OrganizerRules({ group, members, exclusions, onChange })
   const [b, setB] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [warn, setWarn] = useState(false); // the last rule made a valid draw impossible with the people so far
   const players = members.filter((m) => m.isParticipant && m.status !== 'removed');
   const label = (id) => { const m = members.find((x) => x.id === id); return m ? (m.name || m.email) : 'Someone'; };
 
@@ -17,8 +18,8 @@ export default function OrganizerRules({ group, members, exclusions, onChange })
     try { await fn(); await onChange(); } catch (e) { setErr(groupMsg(e)); } finally { setBusy(false); }
   }
   const save = (patch) => run(() => api('/settings', { method: 'POST', body: { groupId: group.id, ...patch } }));
-  const add = (e) => { e.preventDefault(); run(async () => { await api('/exclusions', { method: 'POST', body: { groupId: group.id, memberA: a, memberB: b } }); setA(''); setB(''); }); };
-  const drop = (x, y) => run(() => api(`/exclusions?groupId=${group.id}&memberA=${x}&memberB=${y}`, { method: 'DELETE' }));
+  const add = (e) => { e.preventDefault(); run(async () => { const r = await api('/exclusions', { method: 'POST', body: { groupId: group.id, memberA: a, memberB: b } }); setA(''); setB(''); setWarn(r.warning === 'no_valid_draw'); }); };
+  const drop = (x, y) => run(async () => { await api(`/exclusions?groupId=${group.id}&memberA=${x}&memberB=${y}`, { method: 'DELETE' }); setWarn(false); });
 
   return (
     <div className="card panel">
@@ -52,6 +53,7 @@ export default function OrganizerRules({ group, members, exclusions, onChange })
           </form>
         </div>
       )}
+      {warn && <p className="auth-err" role="alert">With the people who have joined so far, these rules leave no valid draw. Remove a rule, or invite more people.</p>}
       {err && <p className="auth-err" role="alert">{err}</p>}
     </div>
   );

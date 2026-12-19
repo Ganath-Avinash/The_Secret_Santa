@@ -1,6 +1,12 @@
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
+import { randomInt } from 'node:crypto';
+import { hardRules } from '../_lib/draw.js';
+import { makeAssignments } from '../../src/lib/draw.js';
+import { PRIVATE_MIN } from '../../src/lib/groups.js';
+
+const randomFloat = () => randomInt(0, 2 ** 31) / 2 ** 31;
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
@@ -27,5 +33,12 @@ export default handler(async (req, res) => {
   const [{ n }] = await sql`select count(*)::int as n from exclusions where group_id = ${groupId}`;
   if (n >= 40) return json(res, 409, { error: 'too_many_rules' });
   await sql`insert into exclusions (group_id, member_a, member_b) values (${groupId}, ${a}, ${b}) on conflict do nothing`;
-  json(res, 200, { ok: true });
+  // Early warning: with everyone who has joined so far, can a valid draw still exist? (People who join later may change the answer.)
+  const people = await sql`select user_id from members where group_id = ${groupId} and status = 'joined' and is_participant and user_id is not null`;
+  let warning = null;
+  if (people.length >= PRIVATE_MIN) {
+    const hard = await hardRules(sql, groupId);
+    if (!makeAssignments(people.map((p) => p.user_id), randomFloat, hard)) warning = 'no_valid_draw';
+  }
+  json(res, 200, { ok: true, warning });
 });

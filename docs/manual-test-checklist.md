@@ -72,6 +72,19 @@ In each of the four profiles, open the group:
 
 Use a fresh 3-person group before drawing: as Org add rules (Group rules → Must not draw each other) so one person is excluded from both others, then press Draw names. Expect "No draw is possible with the current rules." in the Draw card, and the group stays open.
 
+## 8. Dropout and reassignment (Phase 13)
+
+Use a running group of at least 5 people (Org plays too) where the organizer set one "must not draw each other" rule between two players, P and Q.
+
+- [ ] Note who each person gives to (only the organizer view or each own screen; do not share).
+- [ ] Remove a player X from the group page. Only X's Santa and X's receiver get a "match changed" notification; nobody else's match changes.
+- [ ] If X sat between P and Q, P and Q are **not** paired with each other afterwards (the rule still holds).
+- [ ] Remove players until no valid pairing is possible under the rule: the removal is refused with "Nobody can be re-paired…", the draw is unchanged, and the organizer gets a notification.
+- [ ] Remove down to 2 players: the group is cancelled and everyone is told.
+- [ ] In the Group rules box, add a rule that makes the draw impossible with the people so far: a red warning appears right away.
+- [ ] Create a group with a description: it shows on the join page and the group page. Add an "About me" on the wishlist page: the Santa sees it when peeking.
+- [ ] Join a group: you get a "You joined" notification and the organizer gets a "joined" notification.
+
 ## If something fails
 
 Note the step number, what you expected, what you saw, and the API terminal output at that moment, and send them over. Do not retry the draw to "see if it changes": the draw is final by design.

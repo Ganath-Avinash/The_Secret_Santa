@@ -30,8 +30,8 @@ export default handler(async (req, res) => {
   if (n >= 10) return json(res, 429, { error: 'too_many_open_groups' });
 
   const group = await sql.begin(async (tx) => {
-    const [g] = await tx`insert into groups (name, kind, budget, organizer_id, invite_code, min_size, max_size)
-      values (${value.name}, 'private', ${value.budget}, ${user.id}, ${newInviteCode()}, ${PRIVATE_MIN}, ${PRIVATE_MAX}) returning id, name, budget, status`;
+    const [g] = await tx`insert into groups (name, kind, budget, description, organizer_id, invite_code, min_size, max_size)
+      values (${value.name}, 'private', ${value.budget}, ${value.description}, ${user.id}, ${newInviteCode()}, ${PRIVATE_MIN}, ${PRIVATE_MAX}) returning id, name, budget, status`;
     // The organizer is always a member row; only O+P also takes part in the exchange.
     await tx`insert into members (group_id, user_id, email, status, is_organizer, is_participant, joined_at)
       values (${g.id}, ${user.id}, ${user.email}, 'joined', true, ${user.role === 'OP'}, now())`;

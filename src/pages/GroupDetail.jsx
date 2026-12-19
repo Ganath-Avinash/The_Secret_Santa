@@ -86,7 +86,7 @@ export default function GroupDetail() {
   }
   async function doPeek() {
     setBusy('peek'); setNote(null);
-    try { const d = await api('/peek', { method: 'POST', body: { groupId: id } }); setPeek({ items: d.items, left: d.seconds }); }
+    try { const d = await api('/peek', { method: 'POST', body: { groupId: id } }); setPeek({ items: d.items, about: d.about, left: d.seconds }); }
     catch (x) { setNote({ ok: false, text: groupMsg(x) }); } finally { setBusy(''); }
   }
   async function draw() {
@@ -117,6 +117,7 @@ export default function GroupDetail() {
               {me.isOrganizer && <span className="gtag gtag-org">Organizer</span>}
             </div>
             <h1>{g.name}</h1>
+            {g.description && <p className="onb-sub">{g.description}</p>}
             <p className="onb-sub">Budget up to ₹{g.budget} per gift · {g.participants} {g.participants === 1 ? 'participant' : 'participants'}{g.kind === 'public' ? ` of ${g.maxSize}` : ''}</p>
           </div>
         </div>
@@ -165,6 +166,7 @@ export default function GroupDetail() {
               <>
                 <p className="peek-timer" role="timer">Hiding in {peek.left}s</p>
                 <div className="meter" aria-hidden="true"><span style={{ width: `${(peek.left / PEEK_SECONDS) * 100}%` }} /></div>
+                {peek.about && <p className="onb-sub"><strong>About them:</strong> {peek.about}</p>}
                 <ul className="mlist">
                   {peek.items.length === 0 && <li><div className="m-who"><strong>No items yet</strong></div></li>}
                   {peek.items.map((i) => (

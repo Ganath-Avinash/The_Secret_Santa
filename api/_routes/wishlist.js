@@ -22,9 +22,13 @@ export default handler(async (req, res) => {
   if (req.method === 'PUT') {
     // Open groups for everyone; a late joiner can also fill in their list after the draw.
     if (g.status !== 'open' && !g.late) return json(res, 409, { error: 'group_closed' });
+    const about = String(req.body?.about ?? '').trim();
+    if (about.length > 500) return json(res, 400, { error: 'invalid_wishlist', list: 'Keep “about me” under 500 characters.', errors: [] });
     const v = validateWishlist(req.body?.items, g.budget);
     if (hasErrors(v)) return json(res, 400, { error: 'invalid_wishlist', list: v.list, errors: v.errors });
     await sql.begin(async (tx) => {
+      if (about) await tx`insert into gift_prefs (group_id, user_id, about) values (${g.id}, ${user.id}, ${about}) on conflict (group_id, user_id) do update set about = excluded.about`;
+      else await tx`delete from gift_prefs where group_id = ${g.id} and user_id = ${user.id}`;
       await tx`delete from wishlist_items where group_id = ${g.id} and user_id = ${user.id}`;
       for (const [i, it] of v.items.entries()) {
         await tx`insert into wishlist_items (group_id, user_id, title, url, price, note, position) values (${g.id}, ${user.id}, ${it.title}, ${it.url}, ${it.price}, ${it.note}, ${i})`;
@@ -33,5 +37,6 @@ export default handler(async (req, res) => {
   }
 
   const items = await sql`select id, title, url, price, note from wishlist_items where group_id = ${g.id} and user_id = ${user.id} order by position`;
-  json(res, 200, { group: { id: g.id, name: g.name, budget: g.budget, status: g.status }, items, complete: isComplete(items.length) });
+  const [pref] = await sql`select about from gift_prefs where group_id = ${g.id} and user_id = ${user.id}`;
+  json(res, 200, { about: pref?.about ?? '', group: { id: g.id, name: g.name, budget: g.budget, status: g.status }, items, complete: isComplete(items.length) });
 });
