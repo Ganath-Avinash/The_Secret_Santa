@@ -12,6 +12,10 @@ export class ApiError extends Error {
   }
 }
 
+// On AWS the draw is its own Lambda (the only one allowed to write pairings), so it has its own route.
+const awsRoute = (path, method, body) =>
+  method === 'POST' && path === '/draw' && body?.groupId ? `/groups/${body.groupId}/draw` : path;
+
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = body ? { 'Content-Type': 'application/json' } : {};
   let base = '/api';
@@ -23,6 +27,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     if (token) headers.Authorization = `Bearer ${token}`;
     else if (path === '/me') throw new ApiError(401, 'unauthenticated'); // signed out: no request needed
   }
+  if (cognitoEnabled) path = awsRoute(path, method, body);
   const res = await fetch(`${base}${path}`, {
     method,
     credentials,

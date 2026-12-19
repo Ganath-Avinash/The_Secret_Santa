@@ -72,12 +72,16 @@ describe('edge and storage', () => {
     expect(keys.some((k) => k.startsWith('ANY ') || k.startsWith('OPTIONS '))).toBe(false)
   })
 
-  it('turns on email-code sign-in', () => {
+  it('signs in with an emailed code from our own Lambdas, not Cognito email or SES', () => {
     t.hasResourceProperties('AWS::Cognito::UserPool', {
-      Policies: Match.objectLike({
-        SignInPolicy: { AllowedFirstAuthFactors: Match.arrayWith(['EMAIL_OTP']) },
+      LambdaConfig: Match.objectLike({
+        PreSignUp: Match.anyValue(),
+        DefineAuthChallenge: Match.anyValue(),
+        CreateAuthChallenge: Match.anyValue(),
+        VerifyAuthChallengeResponse: Match.anyValue(),
       }),
     })
+    t.hasResourceProperties('AWS::Cognito::UserPoolClient', { ExplicitAuthFlows: ['ALLOW_CUSTOM_AUTH', 'ALLOW_REFRESH_TOKEN_AUTH'] })
   })
 
   it('sets API throttling', () => {
@@ -95,14 +99,18 @@ describe('edge and storage', () => {
     const stmts = Object.values(t.findResources('AWS::IAM::Policy'))
       .flatMap((p) => p.Properties.PolicyDocument.Statement)
       .filter((st) => [].concat(st.Action).includes('ssm:GetParameter'))
-    expect(stmts).toHaveLength(3)
+    expect(stmts).toHaveLength(4) // api, draw, scheduler and the sign-in code sender
     expect(JSON.stringify(stmts)).toContain('/secretsanta/resend-api-key')
   })
 
-  it('creates the SES sender and budget only when asked', () => {
+  it('uses no SES at all (all email goes through Resend)', () => {
     expect(Object.keys(t.findResources('AWS::SES::EmailIdentity'))).toHaveLength(0)
-    const t2 = build({ senderEmail: 'a@example.test', alertEmail: 'b@example.test' })
-    expect(Object.keys(t2.findResources('AWS::SES::EmailIdentity'))).toHaveLength(1)
-    expect(Object.keys(t2.findResources('AWS::Budgets::Budget'))).toHaveLength(1)
+    expect(JSON.stringify(t.toJSON())).not.toMatch(/ses:|SES/)
   })
+
+  it('creates the budget alert only when asked', () => {
+    expect(Object.keys(t.findResources('AWS::Budgets::Budget'))).toHaveLength(0)
+    const t2 = build({ alertEmail: 'b@example.test' })
+    expect(Object.keys(t2.findResources('AWS::Budgets::Budget'))).toHaveLength(1)
+  }, 60000)
 })

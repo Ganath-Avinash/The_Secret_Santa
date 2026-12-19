@@ -13,7 +13,6 @@ import * as logs from 'aws-cdk-lib/aws-logs'
 import * as s3 from 'aws-cdk-lib/aws-s3'
 import * as scheduler from 'aws-cdk-lib/aws-scheduler'
 import * as targets from 'aws-cdk-lib/aws-scheduler-targets'
-import * as ses from 'aws-cdk-lib/aws-ses'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { API_THROTTLE, LAMBDA } from './limits.mjs'
@@ -25,7 +24,7 @@ const DEFAULT_BACKEND = here('../../backend')
 export class SantaStack extends Stack {
   constructor(scope, id, props = {}) {
     super(scope, id, props)
-    const { senderEmail, alertEmail, siteOrigin, backendDir = DEFAULT_BACKEND, mailFrom = 'Secret Santa <hello@ganathavinash.site>' } = props
+    const { alertEmail, siteOrigin, backendDir = DEFAULT_BACKEND, mailFrom = 'Secret Santa <hello@ganathavinash.site>' } = props
     // App email goes through Resend (domain ganathavinash.site already verified there), so no SES production access is needed.
     // The Resend API key lives in SSM Parameter Store (SecureString), created by hand once: see docs/deploy-runbook.md.
     const RESEND_KEY_PARAM = '/secretsanta/resend-api-key'
@@ -74,30 +73,8 @@ export class SantaStack extends Stack {
       }],
     })
 
-    // ---------- Auth: Cognito with passwordless email code ----------
-    const userPool = new cognito.UserPool(this, 'UserPool', {
-      selfSignUpEnabled: true,
-      signInAliases: { email: true },
-      autoVerify: { email: true },
-      standardAttributes: {
-        email: { required: true, mutable: false },
-        fullname: { required: true, mutable: true },
-      },
-      featurePlan: cognito.FeaturePlan.ESSENTIALS, // required for email-code sign-in
-      signInPolicy: { allowedFirstAuthFactors: { password: true, emailOtp: true } },
-      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
-      removalPolicy: RemovalPolicy.DESTROY,
-    })
-    const client = userPool.addClient('WebClient', {
-      generateSecret: false, // a browser app cannot keep a secret
-      authFlows: { user: true }, // choice-based sign-in (email code)
-      accessTokenValidity: Duration.hours(1),
-      refreshTokenValidity: Duration.days(14), // matches the old 14-day session
-      preventUserExistenceErrors: true,
-    })
-
     // ---------- Compute: three functions, three roles ----------
-    const fn = (name, { timeout = LAMBDA.timeoutSeconds, env = {}, entry } = {}) => {
+    const fn = (name, { timeout = LAMBDA.timeoutSeconds, env = {}, entry, handlerName = 'handler' } = {}) => {
       const common = {
         runtime: lambda.Runtime.NODEJS_22_X,
         architecture: lambda.Architecture.ARM_64, // cheaper per ms than x86
@@ -113,7 +90,6 @@ export class SantaStack extends Stack {
           PAIRINGS_TABLE: pairings.tableName,
           AUDIT_TABLE: audit.tableName,
           MEDIA_BUCKET: bucket.bucketName,
-          SENDER_EMAIL: senderEmail ?? '',
           MAIL_PROVIDER: 'resend',
           MAIL_FROM: mailFrom,
           RESEND_KEY_PARAM,
@@ -125,7 +101,7 @@ export class SantaStack extends Stack {
         return new NodejsFunction(this, `${name}Fn`, {
           ...common,
           entry,
-          handler: 'handler',
+          handler: handlerName,
           bundling: {
             format: OutputFormat.ESM,
             mainFields: ['module', 'main'],
@@ -147,6 +123,45 @@ export class SantaStack extends Stack {
     const drawFn = fn('draw', { timeout: LAMBDA.drawTimeoutSeconds, entry: here('../lambda-entries/draw.mjs') })
     const schedFn = fn('scheduler')
 
+    const keyPolicy = new iam.PolicyStatement({ // read exactly one secret, nothing else in SSM
+      actions: ['ssm:GetParameter'],
+      resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${RESEND_KEY_PARAM}`],
+    })
+    // ---------- Auth: Cognito, sign-in code sent by our own Lambda through Resend (no SES, no Cognito email) ----------
+    const authFn = (name, handlerName) => fn(name, { entry: here('../lambda-entries/auth.mjs'), handlerName })
+    const preSignUpFn = authFn('preSignUp', 'preSignUp') // confirms the account so Cognito never sends its own email
+    const defineAuthFn = authFn('defineAuth', 'defineAuth')
+    const createAuthFn = authFn('createAuth', 'createAuth') // makes the 6-digit code and emails it through Resend
+    const verifyAuthFn = authFn('verifyAuth', 'verifyAuth')
+    santa.grantReadWriteData(createAuthFn) // only for the "one code a minute" counter, never the code itself
+    createAuthFn.addToRolePolicy(keyPolicy)
+    const userPool = new cognito.UserPool(this, 'UserPool', {
+      selfSignUpEnabled: true,
+      signInAliases: { email: true },
+      autoVerify: { email: true },
+      standardAttributes: {
+        email: { required: true, mutable: false },
+        fullname: { required: true, mutable: true },
+      },
+      accountRecovery: cognito.AccountRecovery.NONE, // no recovery emails: signing in with a code is the recovery
+      lambdaTriggers: {
+        preSignUp: preSignUpFn,
+        defineAuthChallenge: defineAuthFn,
+        createAuthChallenge: createAuthFn,
+        verifyAuthChallengeResponse: verifyAuthFn,
+      },
+      removalPolicy: RemovalPolicy.DESTROY,
+    })
+    const client = userPool.addClient('WebClient', {
+      generateSecret: false, // a browser app cannot keep a secret
+      authFlows: { custom: true }, // our code-by-email challenge
+      authSessionValidity: Duration.minutes(10), // how long the emailed code stays valid
+      accessTokenValidity: Duration.hours(1),
+      refreshTokenValidity: Duration.days(14), // matches the old 14-day session
+      preventUserExistenceErrors: true,
+    })
+
+
     // everyday routes: read/write the game data, never write pairings
     santa.grantReadWriteData(apiFn)
     audit.grantWriteData(apiFn)
@@ -165,15 +180,7 @@ export class SantaStack extends Stack {
     pairings.grantReadData(schedFn)
     audit.grantWriteData(schedFn)
 
-    const mailPolicy = new iam.PolicyStatement({
-      actions: ['ses:SendEmail'],
-      resources: [`arn:aws:ses:${this.region}:${this.account}:identity/*`],
-    })
-    const keyPolicy = new iam.PolicyStatement({ // read exactly one secret, nothing else in SSM
-      actions: ['ssm:GetParameter'],
-      resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${RESEND_KEY_PARAM}`],
-    })
-    ;[apiFn, drawFn, schedFn].forEach((f) => { f.addToRolePolicy(mailPolicy); f.addToRolePolicy(keyPolicy) })
+    ;[apiFn, drawFn, schedFn].forEach((f) => f.addToRolePolicy(keyPolicy))
 
     // ---------- API Gateway: token checked before any code runs ----------
     const authorizer = new HttpJwtAuthorizer(
@@ -226,13 +233,6 @@ export class SantaStack extends Stack {
       target: new targets.LambdaInvoke(schedFn, { retryAttempts: 2 }),
       description: 'deadlines, reminders, task expiry, reveal (replaces Vercel cron)',
     })
-
-    // ---------- Email (only when a sender is given) ----------
-    if (senderEmail) {
-      new ses.EmailIdentity(this, 'Sender', {
-        identity: ses.Identity.email(senderEmail),
-      })
-    }
 
     // ---------- Watch and cap ----------
     new cloudwatch.Alarm(this, 'DrawErrors', {

@@ -1,9 +1,9 @@
 // Sign-in with Amazon Cognito (email one-time code, no password). Used only when the VITE_COGNITO_* settings exist,
 // so the current Postgres/cookie sign-in keeps working until the AWS version is deployed.
 //
-// Flow (Cognito "choice-based" passwordless sign-in):
-//   new person:  SignUp (name + email, no password) -> InitiateAuth USER_AUTH + EMAIL_OTP -> RespondToAuthChallenge (code) -> tokens
-//   returning:   InitiateAuth USER_AUTH + EMAIL_OTP -> RespondToAuthChallenge (code) -> tokens
+// Flow (Cognito custom auth challenge; our own Lambda emails the code through Resend, so Cognito sends no email):
+//   new person:  SignUp (name + email + random password nobody ever uses) -> InitiateAuth CUSTOM_AUTH -> RespondToAuthChallenge (code) -> tokens
+//   returning:   InitiateAuth CUSTOM_AUTH -> RespondToAuthChallenge (code) -> tokens
 // The API receives the ID token (it carries the email and name; the access token does not).
 
 const env = import.meta.env || {};
@@ -49,38 +49,36 @@ async function call(target, body, fetchImpl = fetch) {
 const normEmail = (e) => String(e || '').trim().toLowerCase();
 let pendingSession = null; // challenge session between "send code" and "verify"
 
+// Cognito insists on a password at sign-up. Sign-in never uses it (the emailed code does), so it is random and thrown away.
+function throwawayPassword() {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return `Aa1!${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** Sends the 6-digit code. `name` is needed (and used) only for a new account. */
 export async function requestCode({ email, name, signUp }, fetchImpl) {
   const username = normEmail(email);
   if (signUp) {
     try {
       await call('SignUp', {
-        ClientId: cognitoConfig.clientId, Username: username,
+        ClientId: cognitoConfig.clientId, Username: username, Password: throwawayPassword(),
         UserAttributes: [{ Name: 'email', Value: username }, { Name: 'name', Value: name }],
       }, fetchImpl);
     } catch (e) {
       if (e.code !== 'UsernameExistsException') throw e; // already registered: just sign them in
     }
   }
-  const out = await call('InitiateAuth', {
-    ClientId: cognitoConfig.clientId, AuthFlow: 'USER_AUTH',
-    AuthParameters: { USERNAME: username, PREFERRED_CHALLENGE: 'EMAIL_OTP' },
+  pendingSession = await call('InitiateAuth', {
+    ClientId: cognitoConfig.clientId, AuthFlow: 'CUSTOM_AUTH', AuthParameters: { USERNAME: username },
   }, fetchImpl);
-  pendingSession = out;
-  if (out.ChallengeName === 'SELECT_CHALLENGE') {
-    pendingSession = await call('RespondToAuthChallenge', {
-      ClientId: cognitoConfig.clientId, ChallengeName: 'SELECT_CHALLENGE', Session: out.Session,
-      ChallengeResponses: { USERNAME: username, ANSWER: 'EMAIL_OTP' },
-    }, fetchImpl);
-  }
 }
 
 /** Checks the code and stores the tokens. */
 export async function verifyCode({ email, code }, fetchImpl) {
   if (!pendingSession?.Session) throw new CognitoError('code_expired');
   const out = await call('RespondToAuthChallenge', {
-    ClientId: cognitoConfig.clientId, ChallengeName: 'EMAIL_OTP', Session: pendingSession.Session,
-    ChallengeResponses: { USERNAME: normEmail(email), EMAIL_OTP_CODE: String(code) },
+    ClientId: cognitoConfig.clientId, ChallengeName: 'CUSTOM_CHALLENGE', Session: pendingSession.Session,
+    ChallengeResponses: { USERNAME: normEmail(email), ANSWER: String(code).trim() },
   }, fetchImpl);
   if (!out.AuthenticationResult) { pendingSession = out; throw new CognitoError('wrong_code'); }
   pendingSession = null;

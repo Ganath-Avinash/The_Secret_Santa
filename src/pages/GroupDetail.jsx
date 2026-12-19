@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
+import { cognitoEnabled } from '../lib/cognito.js';
 import { inviteLink } from '../lib/groups.js';
 import { PEEK_SECONDS } from '../lib/peek.js';
 import DeliveryCard from '../components/DeliveryCard.jsx';
@@ -75,7 +76,10 @@ export default function GroupDetail() {
   async function remove(m, self) {
     if (!window.confirm(g.status === 'running' ? (self ? 'Leave now? Your Santa and your receiver will be re-matched quietly, and your gift progress is lost.' : `Remove ${m.name || m.email}? Their Santa and receiver will be re-matched quietly.`) : self ? 'Leave this group?' : `Remove ${m.name || m.email} from the group?`)) return;
     setBusy('remove'); setNote({ ok: true, text: 'Updating the group…' });
-    try { await api(`/group-members?groupId=${id}&memberId=${m.id}`, { method: 'DELETE' }); setNote(null); if (self) navigate('/group'); else await load(); }
+    try {
+      // after the draw, only the draw function may re-match people (AWS); before it, a plain removal
+      if (cognitoEnabled && g.status === 'running') await api(`/groups/${id}/repair`, { method: 'POST', body: { userId: m.id } });
+      else await api(`/group-members?groupId=${id}&memberId=${m.id}`, { method: 'DELETE' }); setNote(null); if (self) navigate('/group'); else await load(); }
     catch (x) { setNote({ ok: false, text: groupMsg(x) }); } finally { setBusy(''); }
   }
   async function cancelGroup() {

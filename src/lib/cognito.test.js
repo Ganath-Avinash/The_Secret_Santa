@@ -29,35 +29,34 @@ describe('cognito sign-in', () => {
   it('signs a new person up, asks for the email code, and stores tokens after the right code', async () => {
     const { calls, fetchImpl } = fakeCognito({
       SignUp: () => ({}),
-      InitiateAuth: () => ({ ChallengeName: 'EMAIL_OTP', Session: 's1' }),
+      InitiateAuth: () => ({ ChallengeName: 'CUSTOM_CHALLENGE', Session: 's1' }),
       RespondToAuthChallenge: () => ({ AuthenticationResult: { IdToken: 'id.jwt', RefreshToken: 'r', ExpiresIn: 3600 } }),
     });
     await requestCode({ email: ' Ana@Example.com ', name: 'Ana', signUp: true }, fetchImpl);
-    await verifyCode({ email: 'ana@example.com', code: '123456' }, fetchImpl);
+    await verifyCode({ email: 'ana@example.com', code: ' 123456 ' }, fetchImpl);
     expect(calls.map((c) => c.target)).toEqual(['SignUp', 'InitiateAuth', 'RespondToAuthChallenge']);
-    expect(calls[0].body.Password).toBeUndefined(); // passwordless
+    expect(calls[0].body.Password.length).toBeGreaterThanOrEqual(12); // random, never shown or reused
     expect(calls[0].body.Username).toBe('ana@example.com');
-    expect(calls[1].body.AuthParameters.PREFERRED_CHALLENGE).toBe('EMAIL_OTP');
-    expect(calls[2].body.ChallengeResponses.EMAIL_OTP_CODE).toBe('123456');
+    expect(calls[1].body.AuthFlow).toBe('CUSTOM_AUTH');
+    expect(calls[2].body.ChallengeName).toBe('CUSTOM_CHALLENGE');
+    expect(calls[2].body.ChallengeResponses.ANSWER).toBe('123456');
     expect(signedIn()).toBe(true);
     expect(await getIdToken(fetchImpl)).toBe('id.jwt');
   });
 
-  it('skips sign-up for a returning person and tolerates an existing account', async () => {
+  it('tolerates an existing account and still asks for a code', async () => {
     const { calls, fetchImpl } = fakeCognito({
       SignUp: () => ({ __type: 'x#UsernameExistsException' }),
-      InitiateAuth: () => ({ ChallengeName: 'SELECT_CHALLENGE', Session: 's1' }),
-      RespondToAuthChallenge: () => ({ ChallengeName: 'EMAIL_OTP', Session: 's2' }),
+      InitiateAuth: () => ({ ChallengeName: 'CUSTOM_CHALLENGE', Session: 's1' }),
     });
     await requestCode({ email: 'a@b.co', name: 'A', signUp: true }, fetchImpl);
-    expect(calls.map((c) => c.target)).toEqual(['SignUp', 'InitiateAuth', 'RespondToAuthChallenge']);
-    expect(calls[2].body.ChallengeResponses.ANSWER).toBe('EMAIL_OTP');
+    expect(calls.map((c) => c.target)).toEqual(['SignUp', 'InitiateAuth']);
   });
 
-  it('turns a wrong code into the message code the screen already shows', async () => {
+  it('a wrong code keeps the new session so the person can try again', async () => {
     const { fetchImpl } = fakeCognito({
-      InitiateAuth: () => ({ ChallengeName: 'EMAIL_OTP', Session: 's1' }),
-      RespondToAuthChallenge: () => ({ __type: 'com.amazonaws#CodeMismatchException' }),
+      InitiateAuth: () => ({ ChallengeName: 'CUSTOM_CHALLENGE', Session: 's1' }),
+      RespondToAuthChallenge: () => ({ ChallengeName: 'CUSTOM_CHALLENGE', Session: 's2' }),
     });
     await requestCode({ email: 'a@b.co' }, fetchImpl);
     await expect(verifyCode({ email: 'a@b.co', code: '000000' }, fetchImpl)).rejects.toMatchObject({ code: 'wrong_code' });
