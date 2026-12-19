@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api, ApiError } from '../lib/api.js';
+import { cognitoEnabled, CognitoError, requestCode, verifyCode } from '../lib/cognito.js';
 
 const MESSAGES = {
   invalid_email: 'Enter a valid email address.',
@@ -13,7 +14,7 @@ const MESSAGES = {
   name_required: 'No account for this email yet. Switch to Sign up and add your name.',
   invalid_input: 'Enter the 6-digit code from your email.',
 };
-const msg = (e) => (e instanceof ApiError && MESSAGES[e.code]) || 'Something went wrong. Please try again.';
+const msg = (e) => ((e instanceof ApiError || e instanceof CognitoError) && MESSAGES[e.code]) || 'Something went wrong. Please try again.';
 const safeNext = (n, fallback) => (n && /^\/[a-z0-9/_-]*$/i.test(n) && !n.startsWith('//') ? n : fallback);
 
 export default function Auth() {
@@ -50,7 +51,8 @@ export default function Auth() {
     if (mode === 'signup' && !name.trim()) return setError('Enter your name.');
     setBusy(true);
     try {
-      await api('/auth/request', { method: 'POST', body: { name: name.trim(), email } });
+      if (cognitoEnabled) await requestCode({ email, name: name.trim(), signUp: mode === 'signup' });
+      else await api('/auth/request', { method: 'POST', body: { name: name.trim(), email } });
       setStep('code');
       setCooldown(30);
     } catch (err) { setError(msg(err)); } finally { setBusy(false); }
@@ -61,12 +63,13 @@ export default function Auth() {
     setError('');
     setBusy(true);
     try {
-      await api('/auth/verify', { method: 'POST', body: { name: name.trim(), email, code } });
+      if (cognitoEnabled) await verifyCode({ email, code });
+      else await api('/auth/verify', { method: 'POST', body: { name: name.trim(), email, code } });
       const me = await api('/me'); // full profile (role, address) for smart redirect
       setUser(me.user);
       navigate(safeNext(nextParam, me.user.role ? '/group' : '/options'), { replace: true });
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'name_required') { setNeedName(true); setError('No account for this email yet. Add your name to create one.'); }
+      if ((err instanceof ApiError || err instanceof CognitoError) && err.code === 'name_required') { setNeedName(true); setError('No account for this email yet. Add your name to create one.'); }
       else setError(msg(err));
       setBusy(false);
     }

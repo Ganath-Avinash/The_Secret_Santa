@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '../lib/api.js';
+import { cognitoEnabled, signOutLocal } from '../lib/cognito.js';
 
 const AuthContext = createContext(null);
 
@@ -17,7 +18,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await api('/auth/logout', { method: 'POST' }).catch(() => {});
+    if (cognitoEnabled) signOutLocal();
+    else await api('/auth/logout', { method: 'POST' }).catch(() => {});
     setUser(null);
   }, []);
 

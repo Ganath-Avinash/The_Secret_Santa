@@ -8,20 +8,30 @@ import * as cognito from 'aws-cdk-lib/aws-cognito'
 import * as ddb from 'aws-cdk-lib/aws-dynamodb'
 import * as iam from 'aws-cdk-lib/aws-iam'
 import * as lambda from 'aws-cdk-lib/aws-lambda'
+import { NodejsFunction, OutputFormat } from 'aws-cdk-lib/aws-lambda-nodejs'
 import * as logs from 'aws-cdk-lib/aws-logs'
 import * as s3 from 'aws-cdk-lib/aws-s3'
 import * as scheduler from 'aws-cdk-lib/aws-scheduler'
 import * as targets from 'aws-cdk-lib/aws-scheduler-targets'
 import * as ses from 'aws-cdk-lib/aws-ses'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { API_THROTTLE, LAMBDA } from './limits.mjs'
 
-const stubDir = (name) => fileURLToPath(new URL(`../lambda-stubs/${name}`, import.meta.url))
+const here = (p) => fileURLToPath(new URL(p, import.meta.url))
+const stubDir = (name) => here(`../lambda-stubs/${name}`)
+const DEFAULT_BACKEND = here('../../backend')
 
 export class SantaStack extends Stack {
   constructor(scope, id, props = {}) {
     super(scope, id, props)
-    const { senderEmail, alertEmail, siteOrigin } = props
+    const { senderEmail, alertEmail, siteOrigin, backendDir = DEFAULT_BACKEND, mailFrom = 'Secret Santa <hello@ganathavinash.site>' } = props
+    // App email goes through Resend (domain ganathavinash.site already verified there), so no SES production access is needed.
+    // The Resend API key lives in SSM Parameter Store (SecureString), created by hand once: see docs/deploy-runbook.md.
+    const RESEND_KEY_PARAM = '/secretsanta/resend-api-key'
+    // Real handlers are bundled once ../backend exists (Phase 16). Until then, and for the scheduler
+    // which is not ported yet, a tiny placeholder answers {ok:true} so the stack still deploys.
+    const hasBackend = existsSync(`${backendDir}/src/handlers`)
     Tags.of(this).add('project', 'the-secret-santa')
 
     // ---------- Data: three tables so IAM can wall off the pairings ----------
@@ -87,12 +97,10 @@ export class SantaStack extends Stack {
     })
 
     // ---------- Compute: three functions, three roles ----------
-    const fn = (name, { timeout = LAMBDA.timeoutSeconds, env = {} } = {}) =>
-      new lambda.Function(this, `${name}Fn`, {
+    const fn = (name, { timeout = LAMBDA.timeoutSeconds, env = {}, entry } = {}) => {
+      const common = {
         runtime: lambda.Runtime.NODEJS_22_X,
         architecture: lambda.Architecture.ARM_64, // cheaper per ms than x86
-        handler: 'index.handler',
-        code: lambda.Code.fromAsset(stubDir(name)),
         memorySize: LAMBDA.memoryMb,
         timeout: Duration.seconds(timeout),
         tracing: lambda.Tracing.ACTIVE, // X-Ray
@@ -106,12 +114,37 @@ export class SantaStack extends Stack {
           AUDIT_TABLE: audit.tableName,
           MEDIA_BUCKET: bucket.bucketName,
           SENDER_EMAIL: senderEmail ?? '',
+          MAIL_PROVIDER: 'resend',
+          MAIL_FROM: mailFrom,
+          RESEND_KEY_PARAM,
+          SITE_ORIGIN: siteOrigin,
           ...env,
         },
+      }
+      if (entry && hasBackend) {
+        return new NodejsFunction(this, `${name}Fn`, {
+          ...common,
+          entry,
+          handler: 'handler',
+          bundling: {
+            format: OutputFormat.ESM,
+            mainFields: ['module', 'main'],
+            banner: "import { createRequire } from 'module'; const require = createRequire(import.meta.url);",
+            externalModules: ['@aws-sdk/*'], // already in the Node 22 Lambda runtime
+            minify: true,
+            sourceMap: false,
+          },
+        })
+      }
+      return new lambda.Function(this, `${name}Fn`, {
+        ...common,
+        handler: 'index.handler',
+        code: lambda.Code.fromAsset(stubDir(name)),
       })
+    }
 
-    const apiFn = fn('api')
-    const drawFn = fn('draw', { timeout: LAMBDA.drawTimeoutSeconds })
+    const apiFn = fn('api', { entry: here('../lambda-entries/api.mjs') })
+    const drawFn = fn('draw', { timeout: LAMBDA.drawTimeoutSeconds, entry: here('../lambda-entries/draw.mjs') })
     const schedFn = fn('scheduler')
 
     // everyday routes: read/write the game data, never write pairings
@@ -136,7 +169,11 @@ export class SantaStack extends Stack {
       actions: ['ses:SendEmail'],
       resources: [`arn:aws:ses:${this.region}:${this.account}:identity/*`],
     })
-    ;[apiFn, drawFn, schedFn].forEach((f) => f.addToRolePolicy(mailPolicy))
+    const keyPolicy = new iam.PolicyStatement({ // read exactly one secret, nothing else in SSM
+      actions: ['ssm:GetParameter'],
+      resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${RESEND_KEY_PARAM}`],
+    })
+    ;[apiFn, drawFn, schedFn].forEach((f) => { f.addToRolePolicy(mailPolicy); f.addToRolePolicy(keyPolicy) })
 
     // ---------- API Gateway: token checked before any code runs ----------
     const authorizer = new HttpJwtAuthorizer(
