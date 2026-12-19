@@ -207,9 +207,11 @@ export class SantaStack extends Stack {
         integration: drawInt,
       })
     }
-    httpApi.addRoutes({ // everything else
+    httpApi.addRoutes({ // everything else. Not ANY: an ANY route would also catch the browser's OPTIONS preflight
+      // and demand a token for it (401), which blocks every call from the site. Without an OPTIONS route
+      // API Gateway answers the preflight itself, using the corsPreflight settings above.
       path: '/api/{proxy+}',
-      methods: [apigw.HttpMethod.ANY],
+      methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST, apigw.HttpMethod.PUT, apigw.HttpMethod.PATCH, apigw.HttpMethod.DELETE],
       integration: apiInt,
     })
     const stage = httpApi.defaultStage.node.defaultChild

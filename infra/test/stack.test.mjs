@@ -67,6 +67,11 @@ describe('edge and storage', () => {
     t.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', { AuthorizerType: 'JWT' })
   })
 
+  it('leaves the browser preflight (OPTIONS) to API Gateway, so CORS works', () => {
+    const keys = Object.values(t.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey)
+    expect(keys.some((k) => k.startsWith('ANY ') || k.startsWith('OPTIONS '))).toBe(false)
+  })
+
   it('turns on email-code sign-in', () => {
     t.hasResourceProperties('AWS::Cognito::UserPool', {
       Policies: Match.objectLike({
