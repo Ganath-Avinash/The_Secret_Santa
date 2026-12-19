@@ -30,7 +30,7 @@ Stack: Vite + React + React Router, plain CSS with design tokens. See [design.md
 - Checks: `npm run verify` (tests + build).
 
 ## Local full stack (Phase 1)
-Two terminals: `npm run api` (functions on :3001, reads `.env.local`) and `npm run dev` (UI on :5173, proxies `/api`). With `RESEND_API_KEY` empty, sign-in codes print in the API terminal instead of being emailed.
+One command: `npm run dev:local` starts both (stop with Ctrl+C). Or two terminals: `npm run api` (functions on :3001, reads `.env.local`) and `npm run dev` (UI on :5173, proxies `/api`). With `RESEND_API_KEY` empty, sign-in codes print in the API terminal instead of being emailed.
 
 ## Runbook
 

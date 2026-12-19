@@ -11,7 +11,8 @@
     "migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "verify": "npm run test && npm run build",
     "dev:api": "vercel dev",
-    "api": "node --env-file=.env.local scripts/dev-api.mjs"
+    "api": "node --env-file=.env.local scripts/dev-api.mjs",
+    "dev:local": "node scripts/dev-local.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",
