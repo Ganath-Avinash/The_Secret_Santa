@@ -25,7 +25,10 @@ const DEFAULT_BACKEND = here('../../backend')
 export class SantaStack extends Stack {
   constructor(scope, id, props = {}) {
     super(scope, id, props)
-    const { senderEmail, alertEmail, siteOrigin, backendDir = DEFAULT_BACKEND } = props
+    const { senderEmail, alertEmail, siteOrigin, backendDir = DEFAULT_BACKEND, mailFrom = 'Secret Santa <hello@ganathavinash.site>' } = props
+    // App email goes through Resend (domain ganathavinash.site already verified there), so no SES production access is needed.
+    // The Resend API key lives in SSM Parameter Store (SecureString), created by hand once: see docs/deploy-runbook.md.
+    const RESEND_KEY_PARAM = '/secretsanta/resend-api-key'
     // Real handlers are bundled once ../backend exists (Phase 16). Until then, and for the scheduler
     // which is not ported yet, a tiny placeholder answers {ok:true} so the stack still deploys.
     const hasBackend = existsSync(`${backendDir}/src/handlers`)
@@ -111,6 +114,9 @@ export class SantaStack extends Stack {
           AUDIT_TABLE: audit.tableName,
           MEDIA_BUCKET: bucket.bucketName,
           SENDER_EMAIL: senderEmail ?? '',
+          MAIL_PROVIDER: 'resend',
+          MAIL_FROM: mailFrom,
+          RESEND_KEY_PARAM,
           SITE_ORIGIN: siteOrigin,
           ...env,
         },
@@ -163,7 +169,11 @@ export class SantaStack extends Stack {
       actions: ['ses:SendEmail'],
       resources: [`arn:aws:ses:${this.region}:${this.account}:identity/*`],
     })
-    ;[apiFn, drawFn, schedFn].forEach((f) => f.addToRolePolicy(mailPolicy))
+    const keyPolicy = new iam.PolicyStatement({ // read exactly one secret, nothing else in SSM
+      actions: ['ssm:GetParameter'],
+      resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${RESEND_KEY_PARAM}`],
+    })
+    ;[apiFn, drawFn, schedFn].forEach((f) => { f.addToRolePolicy(mailPolicy); f.addToRolePolicy(keyPolicy) })
 
     // ---------- API Gateway: token checked before any code runs ----------
     const authorizer = new HttpJwtAuthorizer(

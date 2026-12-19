@@ -15,7 +15,13 @@ npx cdk deploy --profile santa -c senderEmail=YOU@EXAMPLE.COM -c alertEmail=YOU@
 - Why `siteOrigin`: API Gateway and the S3 bucket only accept browser calls from your site's address (CORS). Before the site exists use `http://localhost:5173`, then redeploy with the real address.
 - Once the real handlers are in `backend/` (Phase 16) CDK bundles them with esbuild automatically. Until then it deploys small placeholders.
 - Copy the **Outputs** it prints: `ApiUrl`, `UserPoolId`, `UserPoolClientId`.
-- Check email: SES sends a verification link to the sender address. Click it. Then in the SES console, Account dashboard, **Request production access** (otherwise it only sends to verified addresses).
+- Email: the app sends its mail (invites, reminders, reveal) through **Resend** from `hello@ganathavinash.site`, so no SES production access is needed. Store the Resend key once, locally, from your existing `.env.local` (the key never goes in chat or Git):
+  ```powershell
+  cd ..
+  $k = ((Get-Content .env.local | Where-Object { $_ -match '^RESEND_API_KEY=' }) -replace '^RESEND_API_KEY=','').Trim('"')
+  aws ssm put-parameter --name /secretsanta/resend-api-key --type SecureString --value $k --overwrite --profile santa --region ap-south-1
+  ```
+  Sign-in codes are sent by Cognito itself (about 50 a day, fine for the demo).
 - Smoke test: open `ApiUrl/api/health` in a browser. It should answer `{"ok":true,...}` with no login.
 
 ## B. Host the React app with Amplify

@@ -11,5 +11,6 @@ new SantaStack(app, 'SecretSanta', {
   env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: 'ap-south-1' },
   senderEmail: ctx('senderEmail'),
   alertEmail: ctx('alertEmail'),
+  mailFrom: ctx('mailFrom') ?? undefined,
   siteOrigin: ctx('siteOrigin') ?? 'http://localhost:5173',
 })

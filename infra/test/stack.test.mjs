@@ -86,6 +86,14 @@ describe('edge and storage', () => {
     expect(Object.keys(t.findResources('AWS::KMS::Key'))).toHaveLength(0)
   })
 
+  it('lets every function read only the Resend key parameter', () => {
+    const stmts = Object.values(t.findResources('AWS::IAM::Policy'))
+      .flatMap((p) => p.Properties.PolicyDocument.Statement)
+      .filter((st) => [].concat(st.Action).includes('ssm:GetParameter'))
+    expect(stmts).toHaveLength(3)
+    expect(JSON.stringify(stmts)).toContain('/secretsanta/resend-api-key')
+  })
+
   it('creates the SES sender and budget only when asked', () => {
     expect(Object.keys(t.findResources('AWS::SES::EmailIdentity'))).toHaveLength(0)
     const t2 = build({ senderEmail: 'a@example.test', alertEmail: 'b@example.test' })
