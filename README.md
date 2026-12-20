@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| Live demo | https://from-secret-santa-to.vercel.app |
+| Live demo | https://secretsantasorted.vercel.app |
 | Source | https://github.com/Ganath-Avinash/The_Secret_Santa |
 | Architecture | [docs/aws-architecture.svg](docs/aws-architecture.svg), [docs/aws-architecture.md](docs/aws-architecture.md) |
 | Why each AWS service | [docs/justification-and-demo.md](docs/justification-and-demo.md) |
@@ -176,7 +176,7 @@ This is what is live at the link above. The AWS design in this section is the ta
 
 ## 7. Project status, stated plainly
 
-- **The full product works today** on the Vercel and Supabase stack: https://from-secret-santa-to.vercel.app
+- **The full product works today** on the Vercel and Supabase stack: https://secretsantasorted.vercel.app
 - **The AWS backend is built and proven in tests.** The handlers in [`backend/`](backend) are written against a store interface with a real DynamoDB implementation and an in-memory twin used by the tests. The draw, dropout repair, groups, wishlists, rules, notifications and email invites are ported, and the proofs in section 2 pass.
 - **The AWS infrastructure is defined as code** in [`infra/`](infra) and covered by assertion tests. Deploy steps are in [docs/deploy-runbook.md](docs/deploy-runbook.md).
 - **Still to port to Lambda:** chat, tasks and clues, purchases with receipt photos, delivery and reveal, the peek, account export and delete, and the scheduler logic. They are listed in [backend/README.md](backend/README.md).
