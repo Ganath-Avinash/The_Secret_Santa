@@ -157,6 +157,23 @@ Resend stays outside AWS on purpose: the sending domain is already verified ther
 
 **Dropped on purpose:** WAF (paid, throttling is enough), customer-managed KMS keys (paid, AWS-owned encryption at rest is free), VPC and NAT (not needed with DynamoDB and S3). The design bills per request and idles near zero.
 
+### The deployed demo today: Vercel and Supabase
+
+This is what is live at the link above. The AWS design in this section is the target that replaces each part of it.
+
+![Current Vercel and Supabase architecture](docs/vercel-architecture.svg)
+
+| Component | Job | Why we chose it | What AWS replaces it with, and why |
+|---|---|---|---|
+| **Vercel static hosting** | Serves the React build from a CDN | Deploys from every push to GitHub with preview links, no server to run | Amplify Hosting with CloudFront. Same idea, on the same cloud as the rest of the stack. |
+| **Vercel Function (`/api`)** | One router for sign-in, groups, wishlists, the draw and dropout repair, and the link-preview fetch | One small deployable unit, fast to iterate on while the product was being shaped | API Gateway plus three Lambdas. Splitting the draw into its own function lets IAM enforce that only that role writes pairings. |
+| **Supabase Postgres** | Every table, including pairings and receipt photos. Row level security is on with no public policies, so the public key sees nothing | Relational data and real transactions make the draw all or nothing, and it was quick to stand up | DynamoDB with separate `santa`, `pairings` and `audit` tables, and S3 for photos. Pay per request, no database server, and IAM can wall off pairings. |
+| **Own sign-in (email code, session cookie)** | Sends a six-digit code and issues a signed session cookie | Simple, and it worked without any external identity service | Cognito User Pool. Security-sensitive sign-in code should be a managed service, not ours. |
+| **Resend** | Sign-in codes, reminders and invites | Domain already verified, reliable delivery | Stays. It avoids the SES sandbox wait; its key moves to SSM Parameter Store. |
+| **Link preview fetch** | Builds the product card on save, from public addresses only with size and time caps | Keeps the viewer's browser from ever contacting the shop | Same code in the `api` Lambda, switched on with `LINK_PREVIEWS=on`, behind API Gateway throttling. |
+| **Vercel Cron** | Daily job: draws ready pools, reminders, missed tasks, reveals | Built in, free on the plan we use | EventBridge Scheduler. It runs hourly, retries on failure and needs no web request to trigger it. |
+| **Vercel logs** | Function output | Included | CloudWatch Logs, an alarm and X-Ray traces, which show when the draw ran and where time went. |
+
 ## 7. Project status, stated plainly
 
 - **The full product works today** on the Vercel and Supabase stack: https://from-secret-santa-to.vercel.app
