@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
-import { ideasFor } from '../lib/giftIdeas.js';
+import AmazonBanner from '../components/AmazonBanner.jsx';
 import { LinkCard } from '../components/WishItem.jsx';
 import { WISH_MAX, WISH_MIN, hasErrors, validateWishlist } from '../lib/wishlist.js';
 
@@ -81,10 +81,7 @@ function Editor({ groupId }) {
           <li><span><strong>Your Santa picks from your list</strong>They see only these items and your “about me”, and never learn more than you share here.</span></li>
         </ol>
       </div>
-      <details className="card panel ideas">
-        <summary>Need ideas? {ideasFor(budget).label}</summary>
-        <ul className="ticks">{ideasFor(budget).ideas.map((i) => <li key={i}><Icon name="gift" /> {i}</li>)}</ul>
-      </details>
+      <AmazonBanner budget={budget} />
       <p className={'status-note' + (data.complete ? ' is-ok' : '')} role="status">{data.complete ? `Complete: ${data.items.length} items saved. Waiting for everyone else before the draw can happen.` : `${data.items.length} saved, ${WISH_MIN} needed. You are not part of the draw until you have at least ${WISH_MIN}.`}</p>
       <form onSubmit={save} noValidate className="wish-form">
         {rows.map((r, i) => (

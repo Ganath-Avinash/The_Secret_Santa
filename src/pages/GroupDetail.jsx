@@ -15,7 +15,7 @@ import AllWishlists from '../components/AllWishlists.jsx';
 import WishItem from '../components/WishItem.jsx';
 import { timeline } from '../lib/timeline.js';
 import { calendarDates, googleLink, icsFor } from '../lib/calendar.js';
-import { ideasFor } from '../lib/giftIdeas.js';
+import AmazonBanner from '../components/AmazonBanner.jsx';
 import { groupMsg } from '../lib/groupErrors.js';
 
 function downloadIcs(name, startsAt) {
@@ -181,12 +181,7 @@ export default function GroupDetail() {
           </div>
         )}
 
-        {g.status === 'running' && me.isParticipant && target && (
-          <details className="card panel ideas">
-            <summary>Stuck for ideas? {ideasFor(g.budget).label}</summary>
-            <ul className="ticks">{ideasFor(g.budget).ideas.map((i) => <li key={i}><Icon name="gift" /> {i}</li>)}</ul>
-          </details>
-        )}
+        {g.status === 'running' && me.isParticipant && target && <AmazonBanner budget={g.budget} />}
         {g.status === 'running' && me.isParticipant && target && <PurchaseCard groupId={id} budget={g.budget} onChange={load} />}
         {(g.status === 'running' || g.status === 'revealed') && data.sides.santa && <>{g.status === 'running' && <TaskPanel groupId={id} side="santa" />}<ChatCard groupId={id} side="santa" /></>}
 
