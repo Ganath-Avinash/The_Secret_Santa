@@ -563,9 +563,9 @@
 .link-card-body { display: grid; gap: .15rem; min-width: 0; }
 .link-card-body strong { font-size: .9rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .link-card-body span { font-size: .8rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.btn-amazon { background: #ffd814; color: #111; border-color: #fcd200; }
-.btn-amazon:hover { background: #f7ca00; border-color: #f2c200; }
-.icon-amazon { width: 1.35rem; height: 1.35rem; stroke: none; }
+.btn-amazon { background: var(--paper); color: var(--brand-ink); border-color: var(--brand); }
+.btn-amazon:hover { background: var(--sage); }
+.icon-amazon { width: 1.7rem; height: 1.7rem; margin: -.2rem 0; }
 
 /* Demo video */
 .demo-frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-2); background: var(--brand-ink); max-width: 860px; margin: 0 auto; }
@@ -582,13 +582,15 @@
 .demo-steps li { padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: .88rem; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { .demo-play { transition: none; } }
 
-/* Amazon budget banner */
-.amazon-banner { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem; border-radius: var(--r-lg); border: 1.5px solid #f0c14b; background: linear-gradient(100deg, #fff4cc, #ffe9a0); color: #111; text-decoration: none; box-shadow: var(--sh-1); transition: transform .2s, box-shadow .2s; }
-.amazon-banner:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
-.amazon-banner-logo { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #fff; flex: none; }
-.amazon-banner-logo .icon-amazon { width: 2rem; height: 2rem; }
+/* Amazon budget banner: same card language as the rest of the app */
+.amazon-banner { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: var(--sh-1); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.amazon-banner:hover { transform: translateY(-2px); box-shadow: var(--sh-2); border-color: var(--brand); }
+.amazon-banner-logo { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--r-md); background: var(--sage); color: var(--brand-ink); flex: none; }
+.amazon-banner-logo .icon { width: 1.5rem; height: 1.5rem; }
 .amazon-banner-text { display: grid; gap: .15rem; flex: 1; min-width: 0; }
-.amazon-banner-text strong { font-size: 1.05rem; }
-.amazon-banner-text span { font-size: .88rem; color: #444; }
-.amazon-banner > .icon { width: 1.4rem; height: 1.4rem; flex: none; }
+.amazon-banner-text strong { font-size: 1rem; }
+.amazon-banner-text span { font-size: .88rem; color: var(--ink-soft); }
+.amazon-banner-go { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: .9rem; flex: none; }
+.amazon-banner-go .icon { width: 1rem; height: 1rem; stroke: currentColor; }
+@media (max-width: 520px) { .amazon-banner { flex-wrap: wrap; } .amazon-banner-go { width: 100%; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .amazon-banner { transition: none; } .amazon-banner:hover { transform: none; } }

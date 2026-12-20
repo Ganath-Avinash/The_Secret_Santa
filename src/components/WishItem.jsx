@@ -1,13 +1,14 @@
 import Icon from './Icon.jsx';
 import { amazonUrlFor, isAmazonLink } from '../lib/amazon.js';
 
-// A simple Amazon-style mark for the buy button: a lowercase "a" with the smile arrow beneath it.
+// A simple Amazon-style mark drawn as shapes (so it never depends on a font): a lowercase "a" with the smile arrow beneath it.
 export function AmazonIcon() {
   return (
-    <svg className="icon icon-amazon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <text x="12" y="13.5" textAnchor="middle" fontSize="14" fontWeight="800" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">a</text>
-      <path d="M4.5 16.5c4.2 2.8 10.4 2.8 15 0" fill="none" stroke="#ff9900" strokeWidth="1.9" strokeLinecap="round" />
-      <path d="M17 14.9l2.8 1.5-1.2 3" fill="none" stroke="#ff9900" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="icon icon-amazon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="10" r="3.3" stroke="currentColor" strokeWidth="2" />
+      <path d="M14.3 6.9v6.4" stroke="currentColor" strokeWidth="2" />
+      <path d="M4.5 16.6c4.2 2.7 10.2 2.7 14.6 0" stroke="#ff9900" strokeWidth="1.9" />
+      <path d="M16.9 14.9l2.4 1.6-1.4 2.6" stroke="#ff9900" strokeWidth="1.9" />
     </svg>
   );
 }
