@@ -9,3 +9,6 @@ export function amazonSearchUrl(title) {
   return `https://www.amazon.in/s?k=${encodeURIComponent(String(title || '').trim().slice(0, 100))}`;
 }
 export const amazonUrlFor = (item) => (item?.url && isAmazonLink(item.url) ? item.url : amazonSearchUrl(item?.title));
+
+// Gift search on amazon.in limited to the group's budget (Amazon's price filter is in paise).
+export const amazonBudgetUrl = (budget) => `https://www.amazon.in/s?k=gifts&rh=${encodeURIComponent(`p_36:-${Math.round(Number(budget) || 0) * 100}`)}`;

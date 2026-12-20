@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amazonSearchUrl, amazonUrlFor, isAmazonLink } from './amazon.js';
+import { amazonBudgetUrl, amazonSearchUrl, amazonUrlFor, isAmazonLink } from './amazon.js';
 
 describe('amazon links', () => {
   it('searches amazon.in by the item name, safely encoded', () => {
@@ -16,5 +16,8 @@ describe('amazon links', () => {
     expect(amazonUrlFor({ title: 'Mug', url: 'https://www.amazon.in/dp/B0123' })).toBe('https://www.amazon.in/dp/B0123');
     expect(amazonUrlFor({ title: 'Mug', url: 'https://shop.example/mug' })).toBe('https://www.amazon.in/s?k=Mug');
     expect(amazonUrlFor({ title: 'Mug' })).toBe('https://www.amazon.in/s?k=Mug');
+  });
+  it('builds a gift search capped at the budget, in paise', () => {
+    expect(amazonBudgetUrl(300)).toBe('https://www.amazon.in/s?k=gifts&rh=p_36%3A-30000');
   });
 });
