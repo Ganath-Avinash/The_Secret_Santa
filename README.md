@@ -19,6 +19,7 @@
 
 Vercel Deployed: https://secretsantasorted.vercel.app/  -- <b>(Reliable & Fully tested)</b> <br>
 AWS Deployed (Amplify) : https://secretsanta.amplify.app/ -- <b>(Not fully tested)</b> <br>
+Drive Link (All Docs & Video too) : https://drive.google.com/drive/folders/1uzP1HvMuKDsMPoqEkgKcEordFcNUrklR?usp=sharing
 
 ## Screenshots
 
