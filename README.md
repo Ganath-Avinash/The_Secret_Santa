@@ -19,14 +19,8 @@ Taken from a local run with demo data (names, addresses and links are made up).
 
 | | |
 |---|---|
-| ![Landing page](docs/screenshots/01-landing.jpg) | ![Create a group](docs/screenshots/02-create-group.jpg) |
-| **Landing page.** What it is, in one screen. | **Create a group.** Name, budget per gift and a short description; suggested budgets in one tap. |
-| ![Organizer waiting for wishlists](docs/screenshots/03-organizer-waiting.jpg) | ![Wishlist guidance](docs/screenshots/04-wishlist-guidance.jpg) |
-| **Organizer view.** The draw button stays locked and names who still owes a wishlist. | **Wishlist guidance.** Four plain steps, including that the draw happens only after everyone has added theirs, plus a budget-limited Amazon link. |
-| ![Draw result](docs/screenshots/05-draw-result.jpg) | ![Wishlist cards with Amazon buttons](docs/screenshots/06-wishlist-cards.jpg) |
-| **The draw.** Each person sees only the one person they give to, and the delivery address. | **The 10-second peek.** Link preview cards and a Find on Amazon button on every item. |
-| ![The week](docs/screenshots/07-the-week.jpg) | ![Dropout repair](docs/screenshots/08-dropout-repair.jpg) |
-| **The 7-day timeline.** Buy by day 5, deliver by day 7, with calendar links. | **Dropout repair.** Remove someone after the draw and the ring is repaired quietly, with no pairings shown. |
+| ![Landing page](docs/screenshots/01-landing.jpg) | ![Wishlist cards with Amazon buttons](docs/screenshots/06-wishlist-cards.jpg) |
+| **Landing page.** What it is, in one screen. | **The draw and the 10-second peek.** Each person sees only the one person they give to, with link preview cards and a Find on Amazon button on every wishlist item. |
 
 ## Contents
 
