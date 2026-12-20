@@ -20,9 +20,11 @@ Taken from a local run with demo data (names, addresses and links are made up).
 | | |
 |---|---|
 | <img width="1900" height="1076" alt="image" src="https://github.com/user-attachments/assets/93c756c9-40c0-4395-99d6-98fbc5c751c5" />
- | <img width="1900" height="1076" alt="image" src="https://github.com/user-attachments/assets/76d8397d-4a3e-413a-bc28-1bf3557c55a3" />
+ | <img width="1877" height="928" alt="image" src="https://github.com/user-attachments/assets/374c541e-b50e-44b6-9182-885e12df1c2f" />
+
+
  |
-| **Landing page.** What it is, in one screen. | **The front page.** |
+| 
 
 ## Contents
 
