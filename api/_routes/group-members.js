@@ -4,8 +4,10 @@ import { currentUser } from '../_lib/session.js';
 import { repairDropout } from '../_lib/repair.js';
 import { sendMail } from '../_lib/mail.js';
 import { parseEmails, MAX_INVITES_PER_REQUEST } from '../../src/lib/groups.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
+// Invitations go out from our own mail domain, so one organizer may only add this many people a day (creating and cancelling groups cannot get around it).
+const DAILY_INVITE_LIMIT = 150;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function inviteEmail({ inviter, group, link }) {
@@ -40,20 +42,28 @@ export default handler(async (req, res) => {
     const fresh = valid.filter((e) => !existing.has(e));
     if (n + fresh.length > group.max_size) return json(res, 409, { error: 'group_full' });
 
+    const [{ sent }] = await sql`select count(*)::int as sent from members m join groups g on g.id = m.group_id
+      where g.organizer_id = ${user.id} and not m.is_organizer and m.invited_at > now() - interval '24 hours'`;
+    if (sent + fresh.length > DAILY_INVITE_LIMIT) return json(res, 429, { error: 'too_many_invites' });
+
     const users = fresh.length ? await sql`select id, lower(email) as e from users where lower(email) in ${sql(fresh)}` : [];
     const byEmail = new Map(users.map((u) => [u.e, u.id]));
+    // `on conflict do nothing`: two requests inviting the same address at once must not crash, and only the one that inserted sends the email.
+    const added = [];
     for (const e of fresh) {
-      await sql`insert into members (group_id, user_id, email, status, is_participant) values (${group.id}, ${byEmail.get(e) ?? null}, ${e}, 'invited', true)`;
+      const r = await sql`insert into members (group_id, user_id, email, status, is_participant) values (${group.id}, ${byEmail.get(e) ?? null}, ${e}, 'invited', true)
+        on conflict (group_id, lower(email)) do nothing returning id`;
+      if (r.length) added.push(e);
     }
 
     const origin = (process.env.APP_URL || '').replace(/\/$/, '');
     const link = `${origin}/join/${group.invite_code}`;
     const failed = [];
-    for (const e of fresh) {
+    for (const e of added) {
       try { await sendMail({ to: e, ...inviteEmail({ inviter: user.name, group, link }) }); }
       catch (err) { console.error('invite mail failed', err.message); failed.push(e); }
     }
-    return json(res, 200, { added: fresh.length, alreadyInvited: valid.length - fresh.length, invalid, emailFailed: failed });
+    return json(res, 200, { added: added.length, alreadyInvited: valid.length - added.length, invalid, emailFailed: failed });
   }
 
   // DELETE ?groupId=&memberId= : the organizer removes someone, or a member leaves (own row).

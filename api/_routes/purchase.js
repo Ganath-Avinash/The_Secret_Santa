@@ -3,8 +3,8 @@ import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { parseProof, validatePurchase } from '../../src/lib/purchase.js';
 import { timeline } from '../../src/lib/timeline.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // Your own purchase for one running group: GET status, POST to mark as bought with proof.
 export default handler(async (req, res) => {

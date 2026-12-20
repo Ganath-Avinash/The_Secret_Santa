@@ -261,7 +261,7 @@ export default function GroupDetail() {
                   {m.isOrganizer && <span className="gtag gtag-org">{m.isParticipant ? 'Organizer + player' : 'Organizer'}</span>}
                   {m.status === 'invited' && <span className="gtag">Invited</span>}
                   {m.purchased && <span className="gtag gtag-org">Bought{m.spent != null ? ` ₹${m.spent}` : ''}</span>}{m.spent > g.budget && <span className="gtag" style={{ color: '#8a2d16' }}>Over budget</span>}
-                  {m.purchased && g.kind === 'private' && <a className="linkish" href={`/api/proof?groupId=${id}&memberId=${m.id}`} target="_blank" rel="noreferrer noopener">View proof</a>}
+                  {m.purchased && g.kind === 'private' && me.canSeeProofs && <a className="linkish" href={`/api/proof?groupId=${id}&memberId=${m.id}`} target="_blank" rel="noreferrer noopener">View proof</a>}
                 </span>
                 {(open || g.status === 'running') && !m.isOrganizer && m.status === 'joined' && (me.isOrganizer || m.isMe) && (
                   <button className="linkish" disabled={busy === 'remove'} onClick={() => remove(m, m.isMe)}>{m.isMe ? 'Leave' : 'Remove'}</button>

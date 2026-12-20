@@ -2,8 +2,8 @@ import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { loadPreviews, withPreview } from '../_lib/previews.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // Everyone's wishlists, only for groups whose organizer chose "everyone can see wishlists", and only for people in the group.
 export default handler(async (req, res) => {

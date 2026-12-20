@@ -2,8 +2,8 @@ import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { confirmDelivery } from '../_lib/reveal.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 const ERR = { group_closed: 409, not_found: 404, already_confirmed: 409 };
 
 // GET ?groupId   progress ("7 of 12 thank-yous") plus your own confirmation
@@ -26,6 +26,8 @@ export default handler(async (req, res) => {
     if (r.error) return json(res, ERR[r.error] || 400, { error: r.error });
   }
 
+  // Read the status after a confirmation, so the answer already says "revealed" when this was the last thank-you.
+  const [now] = await sql`select status from groups where id = ${groupId}`;
   const [p] = await sql`select (select count(*) from assignments where group_id = ${groupId})::int as total,
     (select count(*) from deliveries where group_id = ${groupId})::int as confirmed`;
   const [mine] = await sql`select thanks, confirmed_at as "confirmedAt" from deliveries where group_id = ${groupId} and receiver_id = ${user.id}`;
@@ -34,5 +36,5 @@ export default handler(async (req, res) => {
     ? await sql`select u.name from assignments a join users u on u.id = a.receiver_id where a.group_id = ${groupId}
         and not exists (select 1 from deliveries d where d.group_id = a.group_id and d.receiver_id = a.receiver_id) order by u.name`
     : [];
-  json(res, 200, { total: p.total, confirmed: p.confirmed, mine: mine || null, pending: pending.map((x) => x.name), status: member.status });
+  json(res, 200, { total: p.total, confirmed: p.confirmed, mine: mine || null, pending: pending.map((x) => x.name), status: now?.status ?? member.status });
 });

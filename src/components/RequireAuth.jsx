@@ -7,7 +7,7 @@ export default function RequireAuth({ children, needRole = false }) {
   const { user, loading } = useAuth();
   const loc = useLocation();
   if (loading) return <p className="auth-loading" role="status">Loading…</p>;
-  if (!user) return <Navigate to={`/auth?mode=signin&next=${encodeURIComponent(loc.pathname)}`} replace />;
+  if (!user) return <Navigate to={`/auth?mode=signin&next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   if (needRole && !user.role) return <Navigate to="/options" replace />;
   return children;
 }

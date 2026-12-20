@@ -4,8 +4,8 @@ import { currentUser } from '../_lib/session.js';
 import { notify } from '../_lib/notify.js';
 import { PEEK_SECONDS } from '../../src/lib/peek.js';
 import { loadPreviews, withPreview } from '../_lib/previews.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // A Santa peeks at their receiver's wishlist. The page shows it for PEEK_SECONDS, and the receiver gets an
 // anonymous "someone peeked" alert (at most one per 10 minutes, so it can't be used to spam them).

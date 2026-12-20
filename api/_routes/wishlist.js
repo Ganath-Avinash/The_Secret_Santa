@@ -3,8 +3,8 @@ import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { hasErrors, isComplete, validateWishlist } from '../../src/lib/wishlist.js';
 import { loadPreviews, savePreviews, withPreview } from '../_lib/previews.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // Your own wishlist for one group. (A Santa reading their receiver's list arrives with the draw in Phase 5.)
 export default handler(async (req, res) => {
@@ -28,6 +28,7 @@ export default handler(async (req, res) => {
     const v = validateWishlist(req.body?.items, g.budget);
     if (hasErrors(v)) return json(res, 400, { error: 'invalid_wishlist', list: v.list, errors: v.errors });
     await sql.begin(async (tx) => {
+      await tx`select pg_advisory_xact_lock(hashtext(${g.id + ':' + user.id}))`; // two saves at once must not interleave (the list has no unique key)
       if (about) await tx`insert into gift_prefs (group_id, user_id, about) values (${g.id}, ${user.id}, ${about}) on conflict (group_id, user_id) do update set about = excluded.about`;
       else await tx`delete from gift_prefs where group_id = ${g.id} and user_id = ${user.id}`;
       await tx`delete from wishlist_items where group_id = ${g.id} and user_id = ${user.id}`;

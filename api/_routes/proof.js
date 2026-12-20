@@ -1,10 +1,11 @@
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
-// Serves a proof image. Allowed: the giver themselves, or the organizer of a private group (via memberId).
+// Serves a proof image. Allowed: the giver themselves, or the organizer of a private group (via memberId) as long as the organizer is not playing
+// (a receipt can name the receiver, so a playing organizer must not see other people's).
 // The receiver can never fetch it, so it can't spoil the surprise.
 export default handler(async (req, res) => {
   if (!allow(req, res, ['GET'])) return;
@@ -17,7 +18,8 @@ export default handler(async (req, res) => {
   let giverId = user.id;
   if (memberId) {
     const [m] = await sql`select m.user_id from members m join groups g on g.id = m.group_id
-      where m.id = ${memberId} and m.group_id = ${groupId} and g.organizer_id = ${user.id} and g.kind = 'private'`;
+      where m.id = ${memberId} and m.group_id = ${groupId} and g.organizer_id = ${user.id} and g.kind = 'private'
+        and not exists (select 1 from members me where me.group_id = g.id and me.user_id = ${user.id} and me.status = 'joined' and me.is_participant)`;
     if (!m?.user_id) return json(res, 404, { error: 'not_found' });
     giverId = m.user_id;
   }

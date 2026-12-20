@@ -3,8 +3,8 @@ import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { readiness } from '../_lib/draw.js';
 import { isComplete } from '../../src/lib/wishlist.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 export default handler(async (req, res) => {
   if (!allow(req, res, ['GET', 'DELETE'])) return;
@@ -34,6 +34,8 @@ export default handler(async (req, res) => {
                 from members m left join users u on u.id = m.user_id where m.group_id = ${id} and m.status = 'joined' order by m.joined_at`;
   const bought = await sql`select m.id as "memberId", p.price, p.item from purchases p join members m on m.group_id = p.group_id and m.user_id = p.giver_id where p.group_id = ${id}`;
   const boughtIds = new Map(bought.map((b) => [b.memberId, b]));
+  // An organizer who also plays must not learn what others bought (an item or receipt can point at the receiver), so they get totals only.
+  const organizerPlays = isOrganizer && Boolean(me?.is_participant);
   const participants = rows.filter((m) => m.status === 'joined' && m.isParticipant).length;
 
   const [asg] = await sql`select bool_or(giver_id = ${user.id}) as giver, bool_or(receiver_id = ${user.id}) as receiver from assignments where group_id = ${id}`;
@@ -50,8 +52,8 @@ export default handler(async (req, res) => {
     ...(isOrganizer ? { exclusions: await sql`select e.member_a as a, e.member_b as b from exclusions e where e.group_id = ${id}` } : {}),
     purchases: { count: bought.length, ...(isOrganizer ? { total: bought.reduce((s, b) => s + b.price, 0) } : {}) },
     sides: { santa: Boolean(asg?.giver), receiver: Boolean(asg?.receiver) },
-    members: rows.map((m) => ({ ...m, isMe: m.id === me?.id, ...(isOrganizer ? { purchased: boughtIds.has(m.id), spent: boughtIds.get(m.id)?.price ?? null, item: boughtIds.get(m.id)?.item ?? null } : {}) })),
-    me: { isOrganizer, isParticipant: Boolean(me?.is_participant) },
+    members: rows.map((m) => ({ ...m, isMe: m.id === me?.id, ...(isOrganizer ? { purchased: boughtIds.has(m.id), spent: organizerPlays ? null : boughtIds.get(m.id)?.price ?? null, item: organizerPlays ? null : boughtIds.get(m.id)?.item ?? null } : {}) })),
+    me: { isOrganizer, isParticipant: Boolean(me?.is_participant), canSeeProofs: isOrganizer && !organizerPlays },
     lateJoiner: Boolean(me && group.starts_at && new Date(me.joined_at) > new Date(group.starts_at)),
   });
 });

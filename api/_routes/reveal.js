@@ -1,8 +1,8 @@
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // Who gave to whom. After the reveal: everyone who took part, plus the organizer. Before it (running): only an organizer who is not playing,
 // because they hold no match of their own to spoil. An organizer who also plays (O + P) sees pairings only at the reveal.
