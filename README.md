@@ -15,7 +15,7 @@
 
 ## Screenshots
 
-Taken from a local run with demo data (names, addresses and links are made up).
+Taken from a live working link.
 
 | | |
 |---|---|
