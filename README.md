@@ -22,11 +22,6 @@ Taken from a live working link.
 | <img width="1877" height="928" alt="image" src="https://github.com/user-attachments/assets/374c541e-b50e-44b6-9182-885e12df1c2f" />
  | <img width="1900" height="1076" alt="image" src="https://github.com/user-attachments/assets/93c756c9-40c0-4395-99d6-98fbc5c751c5" />
  
-
-
- |
-| 
-
 ## Contents
 
 1. [The problem and why it is hard](#1-the-problem-and-why-it-is-hard)
