@@ -19,7 +19,7 @@ Taken from a local run with demo data (names, addresses and links are made up).
 
 | | |
 |---|---|
-| ![Landing page](docs/screenshots/01-landing.jpg) | ![Wishlist cards with Amazon buttons](<img width="1900" height="1076" alt="image" src="https://github.com/user-attachments/assets/76d8397d-4a3e-413a-bc28-1bf3557c55a3" />
+| ![Landing page](docs/screenshots/01-landing.jpg) | (<img width="1900" height="1076" alt="image" src="https://github.com/user-attachments/assets/76d8397d-4a3e-413a-bc28-1bf3557c55a3" />
 ) |
 | **Landing page.** What it is, in one screen. | **The front page.** |
 
