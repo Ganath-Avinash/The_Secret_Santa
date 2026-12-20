@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { cognitoEnabled, CognitoError, requestCode, verifyCode } from '../lib/cognito.js';
+import { safeNext } from '../lib/safeNext.js';
 
 const MESSAGES = {
   invalid_email: 'Enter a valid email address.',
@@ -15,7 +16,6 @@ const MESSAGES = {
   invalid_input: 'Enter the 6-digit code from your email.',
 };
 const msg = (e) => ((e instanceof ApiError || e instanceof CognitoError) && MESSAGES[e.code]) || 'Something went wrong. Please try again.';
-const safeNext = (n, fallback) => (n && /^\/[a-z0-9/_-]*$/i.test(n) && !n.startsWith('//') ? n : fallback);
 
 export default function Auth() {
   const [params, setParams] = useSearchParams();

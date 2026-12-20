@@ -5,10 +5,10 @@ import { randomInt } from 'node:crypto';
 import { hardRules } from '../_lib/draw.js';
 import { makeAssignments } from '../../src/lib/draw.js';
 import { PRIVATE_MIN } from '../../src/lib/groups.js';
+import { isUuid } from '../_lib/ids.js';
 
 const randomFloat = () => randomInt(0, 2 ** 31) / 2 ** 31;
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // "These two must not draw each other" rules. Organizer only, and only before the draw. Players never see them.
 export default handler(async (req, res) => {

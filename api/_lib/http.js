@@ -19,9 +19,12 @@ export function allow(req, res, methods) {
 // Per-instance write limiter: a runaway client (or script) gets 429 instead of hammering the database.
 const WRITE_LIMIT = 90; // writes per minute per client
 const hits = new Map();
+// The caller's address. On Vercel the platform sets x-forwarded-for itself (a client-sent value is replaced), so its first entry is the client.
+export const clientIp = (req) => String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim().slice(0, 64);
+
 export function tooManyWrites(req) {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return false;
-  const ip = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim();
+  const ip = clientIp(req);
   const now = Date.now();
   const e = hits.get(ip);
   if (!e || now - e.start > 60000) { hits.set(ip, { start: now, n: 1 }); if (hits.size > 5000) hits.clear(); return false; }
@@ -71,8 +74,11 @@ export function handler(fn) {
       if (res.writableEnded) return;
       await fn(req, res);
     } catch (err) {
-      console.error(err);
-      if (!res.writableEnded) json(res, 500, { error: 'server_error' });
+      // A request the caller got wrong is not our failure: malformed JSON (the platform throws with a 4xx statusCode) and values the
+      // database refuses to cast (22P02 invalid text representation, e.g. a bad id) answer 400, everything else is a logged 500.
+      const bad = (err?.statusCode >= 400 && err.statusCode < 500) || err?.code === '22P02';
+      if (!bad) console.error(err);
+      if (!res.writableEnded) json(res, bad ? 400 : 500, { error: bad ? 'bad_request' : 'server_error' });
     } finally {
       clearTimeout(timer);
       free();

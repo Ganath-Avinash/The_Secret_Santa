@@ -1,8 +1,8 @@
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // Who you give to: their name, and (while gifts are in play) the address to send the gift to. Their wishlist is read through /peek, which alerts them.
 export default handler(async (req, res) => {

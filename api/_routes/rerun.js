@@ -4,8 +4,8 @@ import { currentUser } from '../_lib/session.js';
 import { newInviteCode } from '../_lib/groups.js';
 import { notifyMany } from '../_lib/notify.js';
 import { PRIVATE_MAX, PRIVATE_MIN } from '../../src/lib/groups.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // "Run it again": a new private group with the same people (invited, not forced in), budget, rules and settings.
 // The draw then avoids last round's pairs, and people's old wishlists come along when they join.

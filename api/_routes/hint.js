@@ -4,8 +4,8 @@ import { currentUser } from '../_lib/session.js';
 import { notify } from '../_lib/notify.js';
 import { findThread } from '../_lib/thread.js';
 import { HINTS, MAX_HINTS } from '../../src/lib/hints.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // A receiver nudges their (anonymous) Santa with a ready-made hint. Only fixed phrases, so nothing can identify the receiver or be abused,
 // and at most MAX_HINTS per pairing so it stays a nudge, not a stream.

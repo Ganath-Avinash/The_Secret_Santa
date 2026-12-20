@@ -5,8 +5,8 @@ import { currentUser } from '../_lib/session.js';
 import { markMissedTasks, notify } from '../_lib/notify.js';
 import { findThread, validSide } from '../_lib/thread.js';
 import { MAX_TASKS, TASK_HOURS, clueFor, taskTitle } from '../../src/lib/tasks.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 const hash = (t) => createHash('sha256').update(t).digest('hex');
 const PUBLIC = `title, status, due_at as "dueAt", completed_at as "completedAt"`;
 

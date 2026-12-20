@@ -66,7 +66,7 @@ export default function PurchaseCard({ groupId, budget, onChange }) {
   return (
     <form className="card panel" onSubmit={submit} noValidate>
       <h2>Mark as purchased</h2>
-      <p className="onb-sub">Bought the gift? Add what it was, the price (₹{budget} or less) and a photo of the receipt. Only you{' '}and the organizer can see it.</p>
+      <p className="onb-sub">Bought the gift? Add what it was, the price (₹{budget} or less) and a photo of the receipt. Only you can see it, plus the organizer if they are not playing.</p>
       <div className="form-grid">
         <div className="field"><label htmlFor="pitem">What did you buy?</label><input id="pitem" value={item} maxLength={100} onChange={(e) => setItem(e.target.value)} aria-invalid={Boolean(errs.item)} />{errs.item && <span className="field-err">{errs.item}</span>}</div>
         <div className="field"><label htmlFor="pprice">Price (₹)</label><input id="pprice" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} aria-invalid={Boolean(errs.price)} />{errs.price && <span className="field-err">{errs.price}</span>}</div>

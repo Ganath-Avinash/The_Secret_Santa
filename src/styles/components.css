@@ -257,7 +257,7 @@
 
 /* Onboarding pages: roles + details */
 .onb { padding: clamp(32px, 6vw, 72px) var(--gutter); }
-.onb-in { max-width: 1040px; margin: 0 auto; display: grid; gap: 1.2rem; }
+.onb-in { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
 .onb-narrow { max-width: 640px; }
 .onb h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.12; margin: .2rem 0 0; letter-spacing: -.01em; }
 .onb .pill { justify-self: start; }
@@ -281,9 +281,9 @@
 .role-check svg { width: 16px; height: 16px; stroke: currentColor; }
 .role-card.is-on .role-check { opacity: 1; transform: none; }
 .onb-actions { display: flex; justify-content: flex-end; gap: .8rem; margin-top: .6rem; }
-.details-card { padding: clamp(1.3rem, 4vw, 2rem); display: grid; gap: 1.1rem; }
+.details-card { padding: clamp(1.3rem, 4vw, 2rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .details-card:hover { transform: none; box-shadow: var(--sh-1); }
-.form-grid { display: grid; gap: 1.1rem; }
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .field-err { margin: 0; font-size: .85rem; color: #8a2d16; }
 .field input[aria-invalid='true'] { border-color: #c4553a; }
 @media (min-width: 640px) { .how-card { grid-template-columns: repeat(2, 1fr); } .form-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
@@ -295,10 +295,10 @@
 
 
 /* Groups (Phase 3) */
-.panel { padding: clamp(1.2rem, 3vw, 1.8rem); display: grid; gap: 1rem; }
+.panel { padding: clamp(1.2rem, 3vw, 1.8rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .panel:hover { transform: none; box-shadow: var(--sh-1); }
 .panel h2, .panel-plain h2 { font-size: 1.3rem; margin: 0; }
-.panel-plain { display: grid; gap: .9rem; margin-top: .6rem; }
+.panel-plain { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin-top: .6rem; }
 .field textarea { padding: .8rem 1rem; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--paper); color: var(--ink); font: inherit; width: 100%; resize: vertical; }
 .field textarea:focus-visible { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 32%, transparent); }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -628,3 +628,20 @@
 @keyframes gift-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
 
 .pill { font-size: max(.8rem, 12px); }
+
+/* Touch targets: big enough for a thumb (WCAG 2.5.8 asks for 24px; phones are happier with 44px). */
+.radio { align-items: center; min-height: 44px; }
+.radio input { width: 24px; height: 24px; margin-top: 0; }
+.crumb { min-height: 44px; }
+.chip { min-height: 44px; }
+.mlist .linkish { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .35rem; }
+
+/* Very small phones (320px wide): the header has to fit logo, bell and menu without pushing the page sideways. */
+@media (max-width: 359px) {
+  .header-in { gap: .5rem; }
+  .header-actions { gap: .35rem; }
+  .logo { font-size: 1.05rem; gap: .45rem; min-width: 0; }
+  .logo .icon { width: 26px; height: 26px; }
+}
+/* Single-column grids must be allowed to shrink below their widest child, otherwise one long word or a wide input pushes the page sideways. */
+.mlist, .wish-form, .wish-view, .field, .gcard, .acct-confirm, .wish-steps { grid-template-columns: minmax(0, 1fr); }

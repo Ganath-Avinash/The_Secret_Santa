@@ -3,8 +3,8 @@ import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { notify } from '../_lib/notify.js';
 import { findThread, validSide } from '../_lib/thread.js';
+import { isUuid } from '../_lib/ids.js';
 
-const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
 // The chat between a Santa and their receiver. The receiver only ever sees "Your Santa".
 export default handler(async (req, res) => {
