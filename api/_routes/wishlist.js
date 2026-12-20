@@ -2,6 +2,7 @@ import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { hasErrors, isComplete, validateWishlist } from '../../src/lib/wishlist.js';
+import { loadPreviews, savePreviews, withPreview } from '../_lib/previews.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
@@ -34,9 +35,12 @@ export default handler(async (req, res) => {
         await tx`insert into wishlist_items (group_id, user_id, title, url, price, note, position) values (${g.id}, ${user.id}, ${it.title}, ${it.url}, ${it.price}, ${it.note}, ${i})`;
       }
     });
+    await savePreviews(sql, g.id, user.id, v.items.map((it) => it.url)); // link cards; never fails the save
   }
 
-  const items = await sql`select id, title, url, price, note from wishlist_items where group_id = ${g.id} and user_id = ${user.id} order by position`;
+  const rows = await sql`select id, title, url, price, note from wishlist_items where group_id = ${g.id} and user_id = ${user.id} order by position`;
+  const cards = await loadPreviews(sql, g.id, user.id);
+  const items = rows.map((r) => withPreview(cards, user.id, r));
   const [pref] = await sql`select about from gift_prefs where group_id = ${g.id} and user_id = ${user.id}`;
   json(res, 200, { about: pref?.about ?? '', group: { id: g.id, name: g.name, budget: g.budget, status: g.status }, items, complete: isComplete(items.length) });
 });

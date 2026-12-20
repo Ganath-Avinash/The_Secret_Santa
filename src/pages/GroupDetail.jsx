@@ -12,6 +12,7 @@ import TaskPanel from '../components/TaskPanel.jsx';
 import PurchaseCard from '../components/PurchaseCard.jsx';
 import OrganizerRules from '../components/OrganizerRules.jsx';
 import AllWishlists from '../components/AllWishlists.jsx';
+import WishItem from '../components/WishItem.jsx';
 import { timeline } from '../lib/timeline.js';
 import { calendarDates, googleLink, icsFor } from '../lib/calendar.js';
 import { ideasFor } from '../lib/giftIdeas.js';
@@ -173,10 +174,7 @@ export default function GroupDetail() {
                 {peek.about && <p className="onb-sub"><strong>About them:</strong> {peek.about}</p>}
                 <ul className="mlist">
                   {peek.items.length === 0 && <li><div className="m-who"><strong>No items yet</strong></div></li>}
-                  {peek.items.map((i) => (
-                    <li key={i.id}><div className="m-who"><strong>{i.title}</strong><span>{i.note || ''}</span></div>
-                      <span className="gtag">₹{i.price}</span>{i.url && <a className="linkish" href={i.url} target="_blank" rel="noreferrer noopener">Open link</a>}</li>
-                  ))}
+                  {peek.items.map((i) => <WishItem key={i.id} item={i} />)}
                 </ul>
               </>
             )}

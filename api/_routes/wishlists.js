@@ -1,6 +1,7 @@
 import { db } from '../_lib/db.js';
 import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
+import { loadPreviews, withPreview } from '../_lib/previews.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
@@ -18,10 +19,11 @@ export default handler(async (req, res) => {
   const rows = await sql`select u.id as "userId", u.name, w.title, w.price, w.url, w.note
     from members m join users u on u.id = m.user_id left join wishlist_items w on w.group_id = m.group_id and w.user_id = m.user_id
     where m.group_id = ${groupId} and m.status = 'joined' and m.is_participant and m.user_id <> ${user.id} order by u.name, w.position`;
+  const cards = await loadPreviews(sql, groupId);
   const by = new Map();
   for (const r of rows) {
     if (!by.has(r.userId)) by.set(r.userId, { name: r.name, items: [] });
-    if (r.title) by.get(r.userId).items.push({ title: r.title, price: r.price, url: r.url, note: r.note });
+    if (r.title) by.get(r.userId).items.push(withPreview(cards, r.userId, { title: r.title, price: r.price, url: r.url, note: r.note }));
   }
   json(res, 200, { people: [...by.values()] });
 });

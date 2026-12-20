@@ -7,10 +7,14 @@ import { myReceiver } from '../domain/draw.js';
 import { inviteByEmail } from '../domain/invites.js';
 import { createNotifier, listNotifications } from '../domain/notify.js';
 import { createMailer } from '../mail.js';
+import { buildPreview } from '../../../src/lib/linkPreview.js';
 
 const validCode = (c) => /^[A-Za-z0-9]{6,32}$/.test(String(c || ''));
 
-export function createApi(store, { mailer = createMailer(), notifier = createNotifier(store, mailer) } = {}) {
+// Link cards on wishlist items are opt-in (LINK_PREVIEWS=on), so deploying this code changes nothing until it is switched on.
+const defaultPreviewer = () => (process.env.LINK_PREVIEWS === 'on' ? buildPreview : null);
+
+export function createApi(store, { mailer = createMailer(), notifier = createNotifier(store, mailer), previewer = defaultPreviewer() } = {}) {
   return async function handler(event) {
     const req = parse(event);
     try {
@@ -37,7 +41,7 @@ export function createApi(store, { mailer = createMailer(), notifier = createNot
       }
       if (path === '/api/wishlist' && (method === 'GET' || method === 'PUT')) {
         if (!isUuid(gid)) return respond(400, { error: 'invalid_id' });
-        return reply(method === 'GET' ? await getWishlist(store, user, gid) : await putWishlist(store, user, gid, body));
+        return reply(method === 'GET' ? await getWishlist(store, user, gid) : await putWishlist(store, user, gid, body, { previewer }));
       }
       if (path === '/api/receiver' && method === 'GET') return isUuid(query.groupId) ? reply(await myReceiver(store, user, query.groupId)) : respond(400, { error: 'invalid_id' });
       if (path === '/api/settings' && method === 'POST') return isUuid(gid) ? reply(await saveSettings(store, user, gid, body)) : respond(400, { error: 'invalid_id' });

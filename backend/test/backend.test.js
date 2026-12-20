@@ -143,3 +143,33 @@ describe('dropout repair', () => {
     expect(json(await w.api(ev(0, 'GET', '/api/group', { query: { id: w.g.id } }))).group.status).toBe('cancelled');
   });
 });
+
+describe('wishlist link cards (opt-in)', () => {
+  const card = { title: 'Earphones', site: 'ShopCo', image: 'data:image/png;base64,AAAA' };
+  const put = (api, items) => api(ev(0, 'PUT', '/api/wishlist', { body: { groupId: gid0, items, about: '' } }));
+  let gid0;
+  async function setup(previewer) {
+    const store = memoryStore();
+    const api = createApi(store, { previewer });
+    await api(ev(0, 'GET', '/api/me'));
+    await api(ev(0, 'PATCH', '/api/me', { body: { role: 'OP', addressLine: '12 Main Road', city: 'Pune', state: 'MH', pincode: '411001' } }));
+    gid0 = json(await api(ev(0, 'POST', '/api/groups', { body: { name: 'Cards', budget: 500, description: 'x' } }))).group.id;
+    return api;
+  }
+  const items = [{ title: 'Earphones', price: 300, url: 'https://shop.example/e' }, { title: 'Mug', price: 100 }, { title: 'Book', price: 200, url: 'https://shop.example/b' }];
+
+  it('stores nothing extra when no previewer is configured', async () => {
+    const api = await setup(null);
+    const w = json(await put(api, items));
+    expect(w.items.every((i) => i.preview === null)).toBe(true);
+  });
+  it('attaches a card per link, reuses it when the link is unchanged, and survives a failing fetch', async () => {
+    const calls = [];
+    const api = await setup(async (u) => { calls.push(u); if (u.endsWith('/b')) throw new Error('boom'); return card; });
+    const first = json(await put(api, items));
+    expect(first.items.map((i) => i.preview)).toEqual([card, null, null]);
+    expect(first.complete).toBe(true); // a failed fetch never blocks the save
+    await put(api, items);
+    expect(calls.filter((u) => u.endsWith('/e'))).toHaveLength(1); // not fetched again
+  });
+});

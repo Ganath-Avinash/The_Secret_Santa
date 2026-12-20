@@ -1,0 +1,25 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import WishItem from './WishItem.jsx';
+
+const html = (item) => renderToStaticMarkup(<ul><WishItem item={item} /></ul>);
+
+describe('WishItem', () => {
+  it('shows the card and both buy links, opening in a new tab without leaking the opener', () => {
+    const out = html({ title: 'Earphones', price: 300, url: 'https://shop.example/e', note: 'black', preview: { title: 'Great earphones', site: 'ShopCo', image: 'data:image/png;base64,AAAA' } });
+    expect(out).toContain('Great earphones');
+    expect(out).toContain('data:image/png;base64,AAAA');
+    expect(out).toContain('https://www.amazon.in/s?k=Earphones');
+    expect(out).toContain('Find on Amazon');
+    expect(out).toContain('https://shop.example/e');
+    expect((out.match(/rel="noopener noreferrer"/g) || []).length).toBe(2);
+    expect((out.match(/target="_blank"/g) || []).length).toBe(2);
+  });
+  it('works with no link and no card, and uses an Amazon product link directly', () => {
+    expect(html({ title: 'Mug', price: 100 })).not.toContain('link-card');
+    const a = html({ title: 'Mug', price: 100, url: 'https://www.amazon.in/dp/B0123' });
+    expect(a).toContain('Buy on Amazon');
+    expect(a).toContain('https://www.amazon.in/dp/B0123');
+    expect(a).not.toContain('Open link');
+  });
+});

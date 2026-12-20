@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import WishItem from './WishItem.jsx';
 
 // Shown when the organizer chose "everyone can see wishlists".
 export default function AllWishlists({ groupId }) {
@@ -13,10 +14,7 @@ export default function AllWishlists({ groupId }) {
         <details key={p.name} className="wl-person">
           <summary>{p.name} <span className="gtag">{p.items.length} {p.items.length === 1 ? 'item' : 'items'}</span></summary>
           {p.items.length === 0 ? <p className="onb-sub">Nothing added yet.</p> : (
-            <ul className="mlist">{p.items.map((i, k) => (
-              <li key={k}><div className="m-who"><strong>{i.title}</strong><span>{i.note || ''}</span></div><span className="gtag">₹{i.price}</span>
-                {i.url && <a className="linkish" href={i.url} target="_blank" rel="noreferrer noopener">Open link</a>}</li>
-            ))}</ul>
+            <ul className="mlist">{p.items.map((i, k) => <WishItem key={k} item={i} />)}</ul>
           )}
         </details>
       ))}
