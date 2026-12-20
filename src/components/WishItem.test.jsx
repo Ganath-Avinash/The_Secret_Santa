@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import WishItem, { WishCard } from './WishItem.jsx';
 
-const html = (item) => renderToStaticMarkup(<ul><WishItem item={item} /></ul>);
+const html = (item, n = 1) => renderToStaticMarkup(<ul><WishItem item={item} n={n} /></ul>);
 
 describe('WishItem', () => {
   it('shows the card and both buy links, opening in a new tab without leaking the opener', () => {
@@ -16,7 +16,10 @@ describe('WishItem', () => {
     expect((out.match(/target="_blank"/g) || []).length).toBe(2);
   });
   it('works with no link and no card, and uses an Amazon product link directly', () => {
-    expect(html({ title: 'Mug', price: 100 })).not.toContain('link-card');
+    const bare = html({ title: 'Mug', price: 100 }, 2);
+    expect(bare).toContain('gift-ph');
+    expect(bare).toContain('No link added yet');
+    expect(bare).not.toContain('<img');
     const a = html({ title: 'Mug', price: 100, url: 'https://www.amazon.in/dp/B0123' });
     expect(a).toContain('Buy on Amazon');
     expect(a).toContain('https://www.amazon.in/dp/B0123');
@@ -30,6 +33,7 @@ describe('WishItem', () => {
     expect(withImg).toContain('₹90');
     const bare = wc({ title: 'Mug', price: 50 });
     expect(bare).toContain('wish-card-ph');
+    expect(bare).toContain('Gift 1');
     expect(bare).not.toContain('<img');
     expect(bare).not.toContain('<a ');
   });

@@ -90,7 +90,7 @@ function Editor({ groupId }) {
       {!editing ? (
         <div className="wish-view">
           {msg?.ok && <p className="ok-note" role="status">{msg.text}</p>}
-          <ul className="wish-grid">{data.items.map((it) => <WishCard key={it.id || it.title} item={it} />)}</ul>
+          <ul className="wish-grid">{data.items.map((it, k) => <WishCard key={it.id || it.title} item={it} n={k + 1} />)}</ul>
           {about && <div className="card panel"><strong>About me</strong><p className="wish-about">{about}</p></div>}
           <div className="onb-actions"><button type="button" className="btn btn-primary" onClick={() => { setMsg(null); setEditing(true); }}>Edit wishlist <Icon name="arrow" /></button></div>
         </div>

@@ -14,7 +14,7 @@ export default function AllWishlists({ groupId }) {
         <details key={p.name} className="wl-person">
           <summary>{p.name} <span className="gtag">{p.items.length} {p.items.length === 1 ? 'item' : 'items'}</span></summary>
           {p.items.length === 0 ? <p className="onb-sub">Nothing added yet.</p> : (
-            <ul className="mlist">{p.items.map((i, k) => <WishItem key={k} item={i} />)}</ul>
+            <ul className="mlist">{p.items.map((i, k) => <WishItem key={k} item={i} n={k + 1} />)}</ul>
           )}
         </details>
       ))}
