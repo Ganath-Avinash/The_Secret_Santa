@@ -3,6 +3,7 @@ import { allow, handler, json } from '../_lib/http.js';
 import { currentUser } from '../_lib/session.js';
 import { notify } from '../_lib/notify.js';
 import { PEEK_SECONDS } from '../../src/lib/peek.js';
+import { loadPreviews, withPreview } from '../_lib/previews.js';
 
 const isUuid = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
 
@@ -18,7 +19,9 @@ export default handler(async (req, res) => {
   const [a] = await sql`select a.receiver_id, g.name, g.status from assignments a join groups g on g.id = a.group_id
     where a.group_id = ${groupId} and a.giver_id = ${user.id}`;
   if (!a || a.status !== 'running') return json(res, 404, { error: 'not_found' });
-  const items = await sql`select id, title, url, price, note from wishlist_items where group_id = ${groupId} and user_id = ${a.receiver_id} order by position`;
+  const rows = await sql`select id, title, url, price, note from wishlist_items where group_id = ${groupId} and user_id = ${a.receiver_id} order by position`;
+  const cards = await loadPreviews(sql, groupId, a.receiver_id);
+  const items = rows.map((r) => withPreview(cards, a.receiver_id, r));
   const [pref] = await sql`select about from gift_prefs where group_id = ${groupId} and user_id = ${a.receiver_id}`;
   const [recent] = await sql`select 1 from notifications where user_id = ${a.receiver_id} and group_id = ${groupId} and kind = 'peek' and created_at > now() - interval '10 minutes'`;
   if (!recent) {
