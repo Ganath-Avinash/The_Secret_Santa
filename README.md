@@ -13,6 +13,15 @@
 | Architecture | [docs/aws-architecture.svg](docs/aws-architecture.svg), [docs/aws-architecture.md](docs/aws-architecture.md) |
 | Why each AWS service | [docs/justification-and-demo.md](docs/justification-and-demo.md) |
 
+## Screenshots
+
+Taken from a local run with demo data (names, addresses and links are made up).
+
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/01-landing.jpg) | ![Wishlist cards with Amazon buttons](docs/screenshots/06-wishlist-cards.jpg) |
+| **Landing page.** What it is, in one screen. | **The draw and the 10-second peek.** Each person sees only the one person they give to, with link preview cards and a Find on Amazon button on every wishlist item. |
+
 ## Contents
 
 1. [The problem and why it is hard](#1-the-problem-and-why-it-is-hard)
