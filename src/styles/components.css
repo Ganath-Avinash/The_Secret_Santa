@@ -189,6 +189,7 @@
 .foot-grid p { font-size: .9rem; color: #cfd5c0; max-width: 34ch; margin-top: 1rem; }
 .foot-grid .foot-h { font-family: var(--font-body); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1rem; color: #fff; }
 .foot-grid li { margin-bottom: .2rem; font-size: .9rem; }
+.foot-grid li a, .footer .logo { display: inline-flex; align-items: center; min-height: 2.5rem; }
 .foot-bar { border-top: 1px solid rgb(255 255 255 / .14); padding-block: 1.2rem; font-size: .8rem; color: #cfd5c0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 @media (min-width: 900px) { .foot-grid { grid-template-columns: 1.6fr repeat(3, 1fr); } .foot-grid > :first-child { grid-column: auto; } }
 
@@ -600,11 +601,30 @@
 .wish-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .wish-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); overflow: hidden; }
 .wish-card-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--sage); display: block; }
-.wish-card-ph { display: grid; place-items: center; color: var(--brand); }
-.wish-card-ph .icon { width: 2.2rem; height: 2.2rem; }
 .wish-card-body { display: grid; gap: .4rem; padding: .9rem 1rem 1rem; }
 .wish-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
 .wish-card-top strong { line-height: 1.3; overflow-wrap: anywhere; }
 .wish-card-note { margin: 0; font-size: .88rem; color: var(--ink-soft); }
 .wish-card-link { font-size: .85rem; color: var(--brand); text-decoration: underline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wish-about { margin: .4rem 0 0; white-space: pre-wrap; color: var(--ink-soft); }
+
+/* Gift placeholder: shown wherever a product picture would go and none exists yet. */
+.gift-ph { position: relative; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: .55rem; color: var(--brand); background: linear-gradient(155deg, color-mix(in srgb, var(--sage) 92%, var(--paper)), var(--sage) 55%, color-mix(in srgb, var(--sage) 80%, var(--accent))); }
+.gift-ph svg { width: 3.4rem; height: 3.4rem; position: relative; z-index: 1; }
+.gift-ph-text { display: grid; gap: .1rem; text-align: center; position: relative; z-index: 1; }
+.gift-ph-text strong { font-family: var(--font-head); font-size: 1.3rem; line-height: 1.1; color: var(--ink); }
+.gift-ph-text em { font-style: normal; font-size: .82rem; color: var(--ink-soft); }
+.gift-ph-compact { gap: 0; }
+.gift-ph-compact svg { width: 2.3rem; height: 2.3rem; }
+.gift-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--paper) 55%, transparent) 50%, transparent 65%); transform: translateX(-120%); }
+@media (prefers-reduced-motion: no-preference) {
+  .gift-ph::after { animation: gift-sheen 4.2s ease-in-out infinite; }
+  .gift-ph-bow { transform-origin: 32px 20px; animation: gift-bow 3.6s ease-in-out infinite; }
+  .gift-ph-box { animation: gift-lift 3.6s ease-in-out infinite; }
+  .wish-card:hover .gift-ph-bow, .link-card:hover .gift-ph-bow { animation-duration: 1.2s; }
+}
+@keyframes gift-sheen { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes gift-bow { 0%, 100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.06); } }
+@keyframes gift-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+
+.pill { font-size: max(.8rem, 12px); }

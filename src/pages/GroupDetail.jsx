@@ -174,7 +174,7 @@ export default function GroupDetail() {
                 {peek.about && <p className="onb-sub"><strong>About them:</strong> {peek.about}</p>}
                 <ul className="mlist">
                   {peek.items.length === 0 && <li><div className="m-who"><strong>No items yet</strong></div></li>}
-                  {peek.items.map((i) => <WishItem key={i.id} item={i} />)}
+                  {peek.items.map((i, k) => <WishItem key={i.id} item={i} n={k + 1} />)}
                 </ul>
               </>
             )}
