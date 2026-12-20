@@ -4,7 +4,7 @@ import { amazonUrlFor, isAmazonLink } from '../lib/amazon.js';
 // A simple Amazon-style mark drawn as shapes (so it never depends on a font): a lowercase "a" with the smile arrow beneath it.
 export function AmazonIcon() {
   return (
-    <svg className="icon icon-amazon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="icon icon-amazon" viewBox="3.5 4.5 17 15.5" aria-hidden="true" focusable="false" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="10" r="3.3" stroke="currentColor" strokeWidth="2" />
       <path d="M14.3 6.9v6.4" stroke="currentColor" strokeWidth="2" />
       <path d="M4.5 16.6c4.2 2.7 10.2 2.7 14.6 0" stroke="#ff9900" strokeWidth="1.9" />
