@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, ApiError } from '../lib/api.js';
 import AmazonBanner from '../components/AmazonBanner.jsx';
-import { LinkCard } from '../components/WishItem.jsx';
+import { WishCard } from '../components/WishItem.jsx';
 import { WISH_MAX, WISH_MIN, hasErrors, validateWishlist } from '../lib/wishlist.js';
 
 const blank = () => ({ title: '', url: '', price: '', note: '', preview: null });
@@ -33,11 +33,13 @@ function Editor({ groupId }) {
   const [busy, setBusy] = useState(false);
   const [about, setAbout] = useState('');
   const [missing, setMissing] = useState(false);
+  const [editing, setEditing] = useState(true);
 
   useEffect(() => {
     api(`/wishlist?groupId=${groupId}`).then((d) => {
       setData(d);
       setAbout(d.about || '');
+      setEditing(d.items.length === 0);
       setRows(d.items.length ? d.items.map((i) => ({ title: i.title, url: i.url || '', price: String(i.price), note: i.note || '', preview: i.preview || null, savedUrl: i.url || '' })) : [blank(), blank(), blank()]);
     }).catch(() => setMissing(true));
   }, [groupId]);
@@ -58,6 +60,8 @@ function Editor({ groupId }) {
       const d = await api('/wishlist', { method: 'PUT', body: { groupId, items: filled.map(({ preview, savedUrl, ...it }) => it), about } });
       setData(d);
       setRows(d.items.map((i) => ({ title: i.title, url: i.url || '', price: String(i.price), note: i.note || '', preview: i.preview || null, savedUrl: i.url || '' })));
+      setEditing(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       setMsg(d.complete ? { ok: true, text: 'Saved. Your wishlist is complete. The draw can happen once everyone else in the group has finished theirs too. You can keep editing until then.' } : { ok: true, text: `Saved, but not complete yet. Add at least ${WISH_MIN} items so you are included in the draw (${d.items.length} so far).` });
     } catch (x) { setMsg({ ok: false, text: x instanceof ApiError && x.code === 'group_closed' ? 'This group has started, so the wishlist is locked.' : 'Could not save. Try again.' }); }
     finally { setBusy(false); }
@@ -83,6 +87,14 @@ function Editor({ groupId }) {
       </div>
       <AmazonBanner budget={budget} />
       <p className={'status-note' + (data.complete ? ' is-ok' : '')} role="status">{data.complete ? `Complete: ${data.items.length} items saved. Waiting for everyone else before the draw can happen.` : `${data.items.length} saved, ${WISH_MIN} needed. You are not part of the draw until you have at least ${WISH_MIN}.`}</p>
+      {!editing ? (
+        <div className="wish-view">
+          {msg?.ok && <p className="ok-note" role="status">{msg.text}</p>}
+          <ul className="wish-grid">{data.items.map((it) => <WishCard key={it.id || it.title} item={it} />)}</ul>
+          {about && <div className="card panel"><strong>About me</strong><p className="wish-about">{about}</p></div>}
+          <div className="onb-actions"><button type="button" className="btn btn-primary" onClick={() => { setMsg(null); setEditing(true); }}>Edit wishlist <Icon name="arrow" /></button></div>
+        </div>
+      ) : (
       <form onSubmit={save} noValidate className="wish-form">
         {rows.map((r, i) => (
           <div key={i} className="card panel wish-row">
@@ -93,7 +105,6 @@ function Editor({ groupId }) {
               <div className="field"><label htmlFor={`p${i}`}>Price (₹)</label><input id={`p${i}`} inputMode="numeric" value={r.price} onChange={(e) => set(i, 'price', e.target.value.replace(/\D/g, ''))} aria-invalid={Boolean(errFor[i]?.price)} aria-describedby={`ph${i}`} /><span className="hint" id={`ph${i}`}>A fair estimate, up to ₹{budget}.</span>{errFor[i]?.price && <span className="field-err">{errFor[i].price}</span>}</div>
             </div>
             <div className="field"><label htmlFor={`u${i}`}>Link (optional)</label><input id={`u${i}`} value={r.url} placeholder="https://" onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, url: e.target.value, preview: e.target.value.trim() === x.savedUrl ? x.preview : null } : x)))} aria-invalid={Boolean(errFor[i]?.url)} aria-describedby={`uh${i}`} /><span className="hint" id={`uh${i}`}>Paste a product page. We fetch a preview card when you save, so your Santa sees a picture, and they can also search Amazon for it.</span>{errFor[i]?.url && <span className="field-err">{errFor[i].url}</span>}</div>
-            {r.preview && r.url.trim() && <LinkCard item={{ ...r, url: r.url.trim() }} />}
             <div className="field"><label htmlFor={`n${i}`}>Note (optional)</label><input id={`n${i}`} value={r.note} maxLength={200} placeholder="Size, colour, why you like it" onChange={(e) => set(i, 'note', e.target.value)} /></div>
           </div>
         ))}
@@ -106,6 +117,7 @@ function Editor({ groupId }) {
         {msg && <p className={msg.ok ? 'ok-note' : 'auth-err'} role="status">{msg.text}</p>}
         <div className="onb-actions"><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save wishlist'} <Icon name="arrow" /></button></div>
       </form>
+      )}
     </div></section>
   );
 }

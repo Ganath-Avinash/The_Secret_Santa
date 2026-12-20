@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import WishItem from './WishItem.jsx';
+import WishItem, { WishCard } from './WishItem.jsx';
 
 const html = (item) => renderToStaticMarkup(<ul><WishItem item={item} /></ul>);
 
@@ -21,5 +21,16 @@ describe('WishItem', () => {
     expect(a).toContain('Buy on Amazon');
     expect(a).toContain('https://www.amazon.in/dp/B0123');
     expect(a).not.toContain('Open link');
+  });
+
+  it('owner card shows the product image, or a placeholder when there is none', () => {
+    const wc = (item) => renderToStaticMarkup(<ul><WishCard item={item} /></ul>);
+    const withImg = wc({ title: 'Pods', price: 90, url: 'https://shop.example/p', preview: { title: 'x', image: 'data:image/png;base64,AAAA' } });
+    expect(withImg).toContain('data:image/png;base64,AAAA');
+    expect(withImg).toContain('₹90');
+    const bare = wc({ title: 'Mug', price: 50 });
+    expect(bare).toContain('wish-card-ph');
+    expect(bare).not.toContain('<img');
+    expect(bare).not.toContain('<a ');
   });
 });

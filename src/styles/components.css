@@ -594,3 +594,17 @@
 .amazon-banner-go .icon { width: 1rem; height: 1rem; stroke: currentColor; }
 @media (max-width: 520px) { .amazon-banner { flex-wrap: wrap; } .amazon-banner-go { width: 100%; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .amazon-banner { transition: none; } .amazon-banner:hover { transform: none; } }
+
+/* Owner's saved wishlist as product cards */
+.wish-view { display: grid; gap: 1rem; }
+.wish-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.wish-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); overflow: hidden; }
+.wish-card-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--sage); display: block; }
+.wish-card-ph { display: grid; place-items: center; color: var(--brand); }
+.wish-card-ph .icon { width: 2.2rem; height: 2.2rem; }
+.wish-card-body { display: grid; gap: .4rem; padding: .9rem 1rem 1rem; }
+.wish-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.wish-card-top strong { line-height: 1.3; overflow-wrap: anywhere; }
+.wish-card-note { margin: 0; font-size: .88rem; color: var(--ink-soft); }
+.wish-card-link { font-size: .85rem; color: var(--brand); text-decoration: underline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wish-about { margin: .4rem 0 0; white-space: pre-wrap; color: var(--ink-soft); }

@@ -28,6 +28,23 @@ export function LinkCard({ item }) {
   );
 }
 
+// The owner's own saved wishlist: a product card with the picture on top, or a clean placeholder when there is none.
+export function WishCard({ item }) {
+  const p = item.preview;
+  let host = p?.site;
+  if (!host && item.url) { try { host = new URL(item.url).hostname.replace(/^www\./, ''); } catch { host = ''; } }
+  return (
+    <li className="wish-card">
+      {p?.image ? <img className="wish-card-img" src={p.image} alt="" loading="lazy" /> : <span className="wish-card-img wish-card-ph"><Icon name="gift" /></span>}
+      <div className="wish-card-body">
+        <div className="wish-card-top"><strong>{item.title}</strong><span className="gtag">₹{item.price}</span></div>
+        {item.note && <p className="wish-card-note">{item.note}</p>}
+        {item.url && <a className="wish-card-link" href={item.url} target="_blank" rel="noopener noreferrer">{host || 'Open link'} <Icon name="arrow" /></a>}
+      </div>
+    </li>
+  );
+}
+
 // One wishlist item as a Santa sees it: the card, the price, and ways to go and buy it.
 export default function WishItem({ item }) {
   const amazon = isAmazonLink(item.url);
