@@ -13,6 +13,13 @@
 | Architecture | [docs/aws-architecture.svg](docs/aws-architecture.svg), [docs/aws-architecture.md](docs/aws-architecture.md) |
 | Why each AWS service | [docs/justification-and-demo.md](docs/justification-and-demo.md) |
 
+
+
+## Links:
+
+Vercel Deployed: https://secretsantasorted.vercel.app/  -- (Reliable & Fully tested)
+AWS Deployed (Amplify) : https://secretsanta.amplify.app/ -- (Not fully tested)
+
 ## Screenshots
 
 Taken from a live working link.
