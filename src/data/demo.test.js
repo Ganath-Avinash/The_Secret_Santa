@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_VIDEO_URL, youtubeId } from './demo.js';
+import { existsSync } from 'node:fs';
+import { DEMO_VIDEO_FILE, DEMO_POSTER_FILE, DEMO_YOUTUBE_URL } from './demo.js';
 
-describe('youtubeId', () => {
-  it('reads the id from every common YouTube link shape', () => {
-    for (const u of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtu.be/dQw4w9WgXcQ?t=5', 'https://www.youtube.com/embed/dQw4w9WgXcQ', 'https://www.youtube.com/shorts/dQw4w9WgXcQ']) expect(youtubeId(u)).toBe('dQw4w9WgXcQ');
+describe('demo video', () => {
+  it('points at files that are committed under public/', () => {
+    expect(existsSync(`public${DEMO_VIDEO_FILE}`)).toBe(true);
+    expect(existsSync(`public${DEMO_POSTER_FILE}`)).toBe(true);
   });
-  it('treats the placeholder and non-YouTube links as no video', () => {
-    expect(youtubeId(DEMO_VIDEO_URL)).toBeNull();
-    expect(youtubeId('https://vimeo.com/123')).toBeNull();
-    expect(youtubeId('not a url')).toBeNull();
+  it('links to the real YouTube video', () => {
+    expect(new URL(DEMO_YOUTUBE_URL).hostname).toBe('youtu.be');
+    expect(new URL(DEMO_YOUTUBE_URL).pathname).toBe('/F1tP_QkXBdM');
   });
 });
