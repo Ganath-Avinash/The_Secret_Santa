@@ -1,5 +1,7 @@
 # The Secret Santa
 
+[![CI](https://github.com/Ganath-Avinash/The_Secret_Santa/actions/workflows/ci.yml/badge.svg)](https://github.com/Ganath-Avinash/The_Secret_Santa/actions/workflows/ci.yml)
+
 **Secret Santa, Sorted.** Run a Christmas gift exchange for friends in different cities. Set a budget, let people share a wishlist privately, and tell each person who they drew.
 
 > **The hard part:** making a valid draw when some pairs are off-limits, then handling a late dropout without revealing the assignments.
@@ -258,7 +260,7 @@ design.md         The design system: tokens, sections, themes
 
 ## 11. Testing and proofs
 
-Run `npm test`. The root suite has 17 test files and 79 tests covering the draw and repair logic, validation, the proof tests, the backend on the in-memory store and the sign-in flow. Notable ones:
+Run `npm test`. The root suite has 24 test files and 148 tests covering the draw and repair logic, validation, the proof tests, the backend on the in-memory store and the sign-in flow. 23 of them run the API against a real Postgres database, and are skipped unless `TEST_DATABASE_URL` points at a local one (see the top of `api/e2e.test.js`). Another 12 tests check the AWS setup: `cd infra && npm test`. All of them run automatically on every push. Notable ones:
 
 | Test | What it shows |
 |---|---|
@@ -297,6 +299,10 @@ The project began as a hackathon brief: build a Secret Santa app whose hard part
 
 We first built the whole product on a stack we could ship quickly (Vercel and Postgres) so the rules and the experience were proven, then designed the AWS architecture around the three hard requirements and ported the backend to it, keeping the pure rule code unchanged.
 
+### My role and how I used AI
+
+A solo project by [Ganath Avinash](https://github.com/Ganath-Avinash), built with [Claude Code](https://www.anthropic.com/claude-code). I worked from the hackathon brief, one phase and one pull request at a time, and tested the live version by hand. Claude Code wrote most of the code; the commits it helped with name it as co-author.
+
 ## 14. Documentation index
 
 | Document | Contents |
@@ -311,3 +317,7 @@ We first built the whole product on a stack we could ship quickly (Vercel and Po
 | [docs/design-audit.md](docs/design-audit.md) | Design review |
 | [docs/requirements-gap-report.md](docs/requirements-gap-report.md) | Requirement-by-requirement status |
 | [docs/manual-test-checklist.md](docs/manual-test-checklist.md) | Manual end-to-end test steps |
+
+## Licence
+
+[MIT](LICENSE)
